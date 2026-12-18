@@ -134,9 +134,26 @@ export default function ScrollJourney() {
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const starCanvas = document.createElement("canvas");
+    starCanvas.width = starCanvas.height = 64;
+    const sctx = starCanvas.getContext("2d")!;
+    const sg = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    sg.addColorStop(0, "rgba(255,255,255,1)");
+    sg.addColorStop(0.4, "rgba(219,234,254,0.8)");
+    sg.addColorStop(1, "rgba(219,234,254,0)");
+    sctx.fillStyle = sg;
+    sctx.fillRect(0, 0, 64, 64);
     const stars = new THREE.Points(
       starGeo,
-      new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.14, transparent: true, opacity: 0.95 }),
+      new THREE.PointsMaterial({
+        color: 0xdbeafe,
+        size: 0.22,
+        map: new THREE.CanvasTexture(starCanvas),
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
     );
     scene.add(stars);
 
@@ -286,7 +303,7 @@ export default function ScrollJourney() {
       camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
 
       earth.rotation.y = t * 0.02 + p * 1.6;
-      const earthFade = 1 - seg(p, 0.62, 0.8);
+      const earthFade = 1 - seg(p, 0.55, 0.72);
       (earth.material as THREE.MeshStandardMaterial).transparent = earthFade < 1;
       (earth.material as THREE.MeshStandardMaterial).opacity = earthFade;
       glow.visible = earthFade > 0.02;
@@ -294,20 +311,20 @@ export default function ScrollJourney() {
       // star streak feel: stretch + fade as we enter
       stars.position.z = fly * 46;
       (stars.material as THREE.PointsMaterial).opacity = 0.95 * (1 - enter);
-      (stars.material as THREE.PointsMaterial).size = 0.14 + fly * 0.3;
+      (stars.material as THREE.PointsMaterial).size = 0.22 + fly * 0.45;
 
       // clouds
       const cloudIn = seg(p, 0.42, 0.62);
       clouds.forEach((s, i) => {
         const mat = s.material as THREE.SpriteMaterial;
-        mat.opacity = cloudIn * (0.55 + (i % 5) * 0.1) * (1 - reveal * 0.55);
+        mat.opacity = cloudIn * (0.34 + (i % 5) * 0.07) * (1 - reveal * 0.75);
         s.position.z += 0; // positions fixed; camera moves through them
       });
 
       // sky color: space -> atmosphere blue -> bright sky
       const space = new THREE.Color(0x020617);
-      const atmo = new THREE.Color(0x1d4ed8);
-      const sky = new THREE.Color(0x7dd3fc);
+      const atmo = new THREE.Color(0x1e40af);
+      const sky = new THREE.Color(0x155e9e);
       const col = space.clone().lerp(atmo, enter).lerp(sky, reveal);
       scene.background = col;
 
@@ -357,7 +374,7 @@ export default function ScrollJourney() {
     <section ref={sectionRef} className="journey" id="home" aria-label="ARZ Institute of Technology">
       <div className="journey-sticky">
         <div ref={mountRef} className="journey-canvas" aria-hidden="true" />
-        <div className="journey-flash" style={{ opacity: flash * 0.85 }} aria-hidden="true" />
+        <div className="journey-flash" style={{ opacity: flash * 0.45 }} aria-hidden="true" />
 
         <div className="journey-overlay" style={{ opacity: introOpacity, pointerEvents: introOpacity > 0.5 ? "auto" : "none" }}>
           <p className="eyebrow light">ARZ Institute of Technology — Zafarwal · Narowal</p>
