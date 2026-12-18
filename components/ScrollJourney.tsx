@@ -344,12 +344,12 @@ export default function ScrollJourney() {
     // Jupiter (left, big)
     addPlanet(
       bandTexture(["#d8b48f", "#b98a5e", "#e8d3ae", "#a9764f", "#e3c298", "#c49a6c"], true),
-      3.4, [-15, 2.5, -52], 0.05,
+      3.6, [-21, 3.5, -56], 0.05,
     );
     // Saturn with rings (right)
     const saturn = addPlanet(
       bandTexture(["#e6d3a3", "#d9bd85", "#f0e2ba", "#cdb07c"]),
-      2.3, [17, 6, -58], 0.04,
+      2.4, [22, 8, -60], 0.04,
     );
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(3.1, 5.2, 96),
@@ -361,16 +361,16 @@ export default function ScrollJourney() {
     ring.position.copy(saturn.position);
     scene.add(ring);
     // Mars (small, upper left-center)
-    addPlanet(rockyTexture("#b5533c", "#7c3524", "#d98a68"), 1.05, [-7.5, 8.5, -48], 0.06);
+    addPlanet(rockyTexture("#b5533c", "#7c3524", "#d98a68"), 1.05, [-11, 11, -52], 0.06);
     // Neptune (blue, lower right)
     addPlanet(
       bandTexture(["#2f5fd0", "#2450b8", "#4a7de0", "#1d439e"]),
-      1.7, [13.5, -7.5, -50], 0.05,
+      1.8, [19, -9.5, -54], 0.05,
     );
     // Venus-like golden planet (far left low)
     addPlanet(
       bandTexture(["#e8c88a", "#dcb26e", "#f2ddae", "#d1a55c"]),
-      1.25, [-18, -6, -56], 0.03,
+      1.3, [-23, -8, -58], 0.03,
     );
 
     // Sun with corona (upper right, proper radial glow)
