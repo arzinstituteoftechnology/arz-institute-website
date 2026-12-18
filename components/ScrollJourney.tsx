@@ -231,35 +231,39 @@ export default function ScrollJourney() {
     const earthBump = texLoader.load(
       "https://unpkg.com/three-globe@2.31.0/example/img/earth-topology.png",
     );
+    const earthSpec = texLoader.load(
+      "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_specular_2048.jpg",
+    );
     const earth = new THREE.Mesh(
       new THREE.SphereGeometry(6, 96, 64),
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhongMaterial({
         map: earthMap,
         bumpMap: earthBump,
-        bumpScale: 0.6,
-        roughness: 0.75,
-        metalness: 0.08,
+        bumpScale: 0.35,
+        specularMap: earthSpec,
+        specular: new THREE.Color(0x333333),
+        shininess: 18,
       }),
     );
     earth.position.set(4.5, -1.5, -34);
     scene.add(earth);
 
-    // Atmosphere glow (backside fresnel-ish shell)
-    const glow = new THREE.Mesh(
-      new THREE.SphereGeometry(6.55, 64, 48),
-      new THREE.ShaderMaterial({
+    // Real cloud layer drifting over Earth
+    const cloudMap = texLoader.load(
+      "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_clouds_1024.png",
+    );
+    const earthClouds = new THREE.Mesh(
+      new THREE.SphereGeometry(6.06, 64, 48),
+      new THREE.MeshPhongMaterial({
+        map: cloudMap,
         transparent: true,
-        blending: THREE.AdditiveBlending,
-        side: THREE.BackSide,
+        opacity: 0.55,
         depthWrite: false,
-        vertexShader:
-          "varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader:
-          "varying vec3 vN; void main(){ float i = pow(0.72 - dot(vN, vec3(0.0,0.0,1.0)), 2.4); gl_FragColor = vec4(0.22,0.55,1.0,1.0) * i * 1.6; }",
       }),
     );
-    glow.position.copy(earth.position);
-    scene.add(glow);
+    earthClouds.position.copy(earth.position);
+    scene.add(earthClouds);
+
 
     // Moon with real texture
     const moonMap = texLoader.load(
@@ -614,9 +618,11 @@ export default function ScrollJourney() {
           }
         }
       });
-      (earth.material as THREE.MeshStandardMaterial).transparent = earthFade < 1;
-      (earth.material as THREE.MeshStandardMaterial).opacity = earthFade;
-      glow.visible = earthFade > 0.02;
+      (earth.material as THREE.MeshPhongMaterial).transparent = earthFade < 1;
+      (earth.material as THREE.MeshPhongMaterial).opacity = earthFade;
+      earthClouds.rotation.y = earth.rotation.y + t * 0.006;
+      (earthClouds.material as THREE.MeshPhongMaterial).opacity = 0.55 * earthFade;
+      earthClouds.visible = earthFade > 0.02;
       earth.visible = earthFade > 0.02;
 
       // star streak feel: stretch + fade as we enter
