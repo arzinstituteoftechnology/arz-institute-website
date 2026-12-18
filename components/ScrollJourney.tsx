@@ -307,6 +307,7 @@ export default function ScrollJourney() {
       (earth.material as THREE.MeshStandardMaterial).transparent = earthFade < 1;
       (earth.material as THREE.MeshStandardMaterial).opacity = earthFade;
       glow.visible = earthFade > 0.02;
+      earth.visible = earthFade > 0.02;
 
       // star streak feel: stretch + fade as we enter
       stars.position.z = fly * 46;
@@ -317,7 +318,7 @@ export default function ScrollJourney() {
       const cloudIn = seg(p, 0.42, 0.62);
       clouds.forEach((s, i) => {
         const mat = s.material as THREE.SpriteMaterial;
-        mat.opacity = cloudIn * (0.34 + (i % 5) * 0.07) * (1 - reveal * 0.75);
+        mat.opacity = cloudIn * (0.30 + (i % 5) * 0.06) * (1 - reveal * 0.92);
         s.position.z += 0; // positions fixed; camera moves through them
       });
 

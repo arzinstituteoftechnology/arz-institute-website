@@ -161,3 +161,8 @@ a:hover{text-decoration:underline}
   .journey-mid-text{font-size:24px}
   .sound-toggle{bottom:88px}
 }
+
+.journey-hero{background:linear-gradient(90deg,rgba(2,20,48,.72) 0%,rgba(2,20,48,.45) 55%,rgba(2,20,48,.08) 100%)}
+.journey-hero .eyebrow.light{color:#7dd3fc}
+.journey-hero .btn-glass{background:rgba(2,20,48,.55);border-color:rgba(255,255,255,.75)}
+.journey-mid-text{background:rgba(2,20,48,.35);padding:10px 26px;border-radius:999px}
