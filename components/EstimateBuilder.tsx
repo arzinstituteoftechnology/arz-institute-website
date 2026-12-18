@@ -78,6 +78,17 @@ const SERVICES: Service[] = [
     ],
   },
   {
+    id: "game", icon: "🎮", title: "Game Development", desc: "Android / iOS game", base: 300000,
+    options: [
+      { id: "ios-g", label: "iOS version too", desc: "iPhone par bhi", price: 150000 },
+      { id: "3d-g", label: "3D graphics", desc: "3D world & characters", price: 250000 },
+      { id: "multi-g", label: "Online multiplayer", desc: "Doston ke saath online khelein", price: 300000 },
+      { id: "ads-g", label: "Ads & in-app purchases", desc: "Game se kamai ka system", price: 80000 },
+      { id: "levels-g", label: "50+ levels", desc: "Zyada levels & missions", price: 120000 },
+      { id: "publish-g", label: "Play Store / App Store publish", desc: "Store par launch hum karein", price: 50000 },
+    ],
+  },
+  {
     id: "marketing", icon: "📣", title: "Social Media Marketing", desc: "Monthly page management", base: 30000, monthly: true,
     options: [
       { id: "posts", label: "20 posts / month", desc: "Designed posts", price: 15000, monthly: true },

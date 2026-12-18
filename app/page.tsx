@@ -29,6 +29,11 @@ const services = [
     text: "Android and cross-platform mobile apps connected to your website or software, so your customers and staff can work from anywhere.",
   },
   {
+    icon: "🎮",
+    title: "Android & iOS Game Development",
+    text: "2D and 3D mobile games for Android and iPhone — levels, multiplayer, ads and in-app purchases, published on Play Store and App Store.",
+  },
+  {
     icon: "📣",
     title: "Social Media Marketing",
     text: "Facebook, Instagram and TikTok page management and growth campaigns that turn followers into real customers.",
