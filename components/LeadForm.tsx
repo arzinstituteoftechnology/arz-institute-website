@@ -3,10 +3,17 @@
 import { useState } from "react";
 
 const SERVICES = [
-  "Full Stack Web Development",
-  "E-commerce Website",
-  "Custom Software Development",
-  "Mobile App Development",
+  "Website",
+  "EV Bike Website",
+  "Local Store Website",
+  "Personal Portfolio Website",
+  "E-commerce Store",
+  "Custom Software",
+  "Poultry Farm Software",
+  "Restaurant POS Software",
+  "Mobile App",
+  "Game Development (Android/iOS)",
+  "Google Maps Listing",
   "Social Media Marketing",
   "Content Creation",
   "Ads Making",
