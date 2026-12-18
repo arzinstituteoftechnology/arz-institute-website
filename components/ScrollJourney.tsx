@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { WELCOME_AUDIO } from "@/lib/welcomeAudio";
 
 /**
  * Scroll journey hero:
@@ -177,33 +178,11 @@ export default function ScrollJourney() {
     if (welcomedRef.current || !soundOn) return;
     welcomedRef.current = true;
     try {
-      const synth = window.speechSynthesis;
-      if (!synth) return;
-      const speak = () => {
-        const utter = new SpeechSynthesisUtterance(
-          "Welcome... to A R Z Institute of Technology!",
-        );
-        const voices = synth.getVoices();
-        const female =
-          voices.find((v) => /zira|aria|jenny|samantha|female|google uk english female|microsoft aria/i.test(v.name)) ||
-          voices.find((v) => v.lang.startsWith("en") && /female/i.test(v.name)) ||
-          voices.find((v) => v.lang === "en-US") ||
-          voices[0];
-        if (female) utter.voice = female;
-        utter.lang = "en-US";
-        utter.volume = 1; // loudest
-        utter.rate = 0.82; // slow, sweet flow
-        utter.pitch = 1.25; // soft female tone
-        synth.cancel();
-        synth.speak(utter);
-      };
-      if (synth.getVoices().length === 0) {
-        synth.onvoiceschanged = () => speak();
-      } else {
-        speak();
-      }
+      const audio = new Audio(WELCOME_AUDIO);
+      audio.volume = 1; // loudest
+      void audio.play();
     } catch {
-      /* voice not available */
+      /* audio not available */
     }
   }, [progress, soundOn]);
 
