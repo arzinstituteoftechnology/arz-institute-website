@@ -276,6 +276,7 @@ export default function ScrollJourney() {
     // Nebula clouds (soft colored sprites far away)
     const nebulaTex = makeCloudTexture();
     const nebulaColors = [0x1d4ed8, 0x7c3aed, 0x0ea5e9, 0x312e81];
+    const nebulas: THREE.Sprite[] = [];
     for (let i = 0; i < 14; i++) {
       const neb = new THREE.Sprite(
         new THREE.SpriteMaterial({
@@ -290,6 +291,7 @@ export default function ScrollJourney() {
       neb.position.set((Math.random() - 0.5) * 110, (Math.random() - 0.5) * 60, -85 - Math.random() * 40);
       const ns = 42 + Math.random() * 55;
       neb.scale.set(ns, ns * 0.6, 1);
+      nebulas.push(neb);
       scene.add(neb);
     }
 
@@ -328,7 +330,7 @@ export default function ScrollJourney() {
 
 
     // --- Other planets + sun + galaxy (creative space scene) ---
-    const planets: { mesh: THREE.Mesh; spin: number }[] = [];
+    const planets: { mesh: THREE.Mesh; spin: number; baseY: number; phase: number }[] = [];
     const addPlanet = (
       tex: THREE.Texture, radius: number, pos: [number, number, number], spin: number,
     ) => {
@@ -338,7 +340,7 @@ export default function ScrollJourney() {
       );
       m.position.set(...pos);
       scene.add(m);
-      planets.push({ mesh: m, spin });
+      planets.push({ mesh: m, spin, baseY: pos[1], phase: Math.random() * Math.PI * 2 });
       return m;
     };
     // Jupiter (left, big)
@@ -555,21 +557,34 @@ export default function ScrollJourney() {
       const reveal = ease(seg(p, 0.72, 1));
 
       camera.position.z = 26 - fly * 34 - enter * 16;
-      camera.position.x = 4.5 * fly * (1 - reveal * 0.4);
-      camera.position.y = -1.5 * fly + reveal * 1.2;
+      camera.position.x = 4.5 * fly * (1 - reveal * 0.4) + Math.sin(t * 0.22) * 0.35 * (1 - p);
+      camera.position.y = -1.5 * fly + reveal * 1.2 + Math.cos(t * 0.18) * 0.22 * (1 - p);
       camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
 
       const earthFade = 1 - seg(p, 0.55, 0.72);
       earth.rotation.y = -1.9 + t * 0.02 + p * 1.6;
       moon.rotation.y = t * 0.01;
+      const spaceFade = 1 - seg(p, 0.5, 0.72);
       planets.forEach((pl) => {
         pl.mesh.rotation.y = t * pl.spin;
+        pl.mesh.position.y = pl.baseY + Math.sin(t * 0.35 + pl.phase) * 0.55;
         pl.mesh.visible = p < 0.68;
       });
+      // ambient life: twinkling stars, drifting nebula, slow galaxy/belt
+      (stars.material as THREE.PointsMaterial).opacity =
+        (0.78 + Math.sin(t * 1.7) * 0.17) * (1 - enter);
+      stars.rotation.y = t * 0.0045;
+      stars.rotation.x = Math.sin(t * 0.05) * 0.012;
+      nebulas.forEach((neb, i) => {
+        neb.position.x += Math.sin(t * 0.07 + i * 1.9) * 0.006;
+        neb.position.y += Math.cos(t * 0.05 + i * 2.4) * 0.004;
+        (neb.material as THREE.SpriteMaterial).opacity =
+          (0.075 + Math.sin(t * 0.4 + i) * 0.03) * spaceFade;
+      });
+      moon.position.y = 5.5 + Math.sin(t * 0.28) * 0.4;
       ring.visible = p < 0.68;
       galaxy.rotation.z = t * 0.008;
       belt.rotation.y = t * 0.012;
-      const spaceFade = 1 - seg(p, 0.5, 0.72);
       (galaxy.material as THREE.PointsMaterial).opacity = 0.85 * spaceFade;
       (belt.material as THREE.PointsMaterial).opacity = 0.8 * spaceFade;
       (sunCore.material as THREE.SpriteMaterial).opacity = spaceFade;
