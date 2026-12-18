@@ -554,21 +554,21 @@ export default function ScrollJourney() {
       }
 
       // Phase 1 (0-.45): fly toward Earth
-      const fly = ease(seg(p, 0, 0.5));
+      const fly = ease(seg(p, 0, 0.58));
       // Phase 2 (.45-.75): enter atmosphere, clouds rush
-      const enter = ease(seg(p, 0.45, 0.78));
+      const enter = ease(seg(p, 0.58, 0.84));
       // Phase 3 (.72-1): clouds part, sky brightens, reveal
-      const reveal = ease(seg(p, 0.72, 1));
+      const reveal = ease(seg(p, 0.8, 1));
 
-      camera.position.z = 26 - fly * 34 - enter * 16;
+      camera.position.z = 26 - fly * 44 - enter * 15;
       camera.position.x = 4.5 * fly * (1 - reveal * 0.4) + Math.sin(t * 0.22) * 0.35 * (1 - p);
       camera.position.y = -1.5 * fly + reveal * 1.2 + Math.cos(t * 0.18) * 0.22 * (1 - p);
       camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
 
-      const earthFade = 1 - seg(p, 0.55, 0.72);
+      const earthFade = 1 - seg(p, 0.68, 0.82);
       earth.rotation.y = -1.9 + t * 0.02 + p * 1.6;
       moon.rotation.y = t * 0.01;
-      const spaceFade = 1 - seg(p, 0.5, 0.72);
+      const spaceFade = 1 - seg(p, 0.58, 0.8);
       planets.forEach((pl) => {
         pl.mesh.rotation.y = t * pl.spin;
         pl.mesh.position.y = pl.baseY + Math.sin(t * 0.35 + pl.phase) * 0.55;
@@ -631,7 +631,7 @@ export default function ScrollJourney() {
       (stars.material as THREE.PointsMaterial).size = 0.22 + fly * 0.45;
 
       // clouds
-      const cloudIn = seg(p, 0.42, 0.62);
+      const cloudIn = seg(p, 0.62, 0.8);
       clouds.forEach((s, i) => {
         const mat = s.material as THREE.SpriteMaterial;
         mat.opacity = cloudIn * (0.30 + (i % 5) * 0.06) * (1 - reveal * 0.92);
@@ -683,9 +683,9 @@ export default function ScrollJourney() {
   }, []);
 
   const introOpacity = 1 - seg(progress, 0.08, 0.3);
-  const midOpacity = seg(progress, 0.3, 0.45) * (1 - seg(progress, 0.58, 0.72));
-  const heroOpacity = seg(progress, 0.8, 0.97);
-  const flash = seg(progress, 0.74, 0.86) * (1 - seg(progress, 0.86, 1));
+  const midOpacity = seg(progress, 0.6, 0.7) * (1 - seg(progress, 0.78, 0.88));
+  const heroOpacity = seg(progress, 0.86, 0.99);
+  const flash = seg(progress, 0.82, 0.92) * (1 - seg(progress, 0.92, 1));
 
   return (
     <section ref={sectionRef} className="journey" id="home" aria-label="ARZ Institute of Technology">
