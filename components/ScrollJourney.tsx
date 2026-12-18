@@ -229,20 +229,6 @@ export default function ScrollJourney() {
       scene.add(neb);
     }
 
-    // Sun glow sprite
-    const sunSprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: nebulaTex,
-        color: 0xfff7cc,
-        transparent: true,
-        opacity: 0.45,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    sunSprite.position.set(30, 16, -80);
-    sunSprite.scale.set(18, 18, 1);
-    scene.add(sunSprite);
 
     // Orbiting satellite (body + solar panels) around Earth
     const satellite = new THREE.Group();
