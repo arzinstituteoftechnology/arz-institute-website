@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 // SHA-256 of the admin password (password itself is never stored).
 // Override by setting ADMIN_PASSWORD_HASH in Vercel env vars.
 const DEFAULT_HASH =
-  "e5bf27a2ec32028945b159a653b608bfabc83c51449925b3a5d6381b1e8dd238";
+  "bb1578e30468a2d01599da76959b4a2d60a87b2724cc8c9e6bba7e51ebc8479f";
 
 function authorized(req: Request): boolean {
   const pw = req.headers.get("x-admin-password") || "";
