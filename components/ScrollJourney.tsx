@@ -248,6 +248,7 @@ export default function ScrollJourney() {
       "https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg",
     );
     earthMap.colorSpace = THREE.SRGBColorSpace;
+    earthMap.anisotropy = 8;
     const earthBump = texLoader.load(
       "https://unpkg.com/three-globe@2.31.0/example/img/earth-topology.png",
     );
@@ -259,7 +260,7 @@ export default function ScrollJourney() {
       new THREE.MeshPhongMaterial({
         map: earthMap,
         bumpMap: earthBump,
-        bumpScale: 0.35,
+        bumpScale: 0.8,
         specularMap: earthSpec,
         specular: new THREE.Color(0x333333),
         shininess: 18,
@@ -277,11 +278,13 @@ export default function ScrollJourney() {
       new THREE.MeshPhongMaterial({
         map: cloudMap,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.4,
         depthWrite: false,
+        alphaTest: 0.02,
       }),
     );
     earthClouds.position.copy(earth.position);
+    earthClouds.renderOrder = 2;
     scene.add(earthClouds);
 
 
@@ -668,8 +671,9 @@ export default function ScrollJourney() {
       (earth.material as THREE.MeshPhongMaterial).transparent = earthFade < 1;
       (earth.material as THREE.MeshPhongMaterial).opacity = earthFade;
       earthClouds.rotation.y = earth.rotation.y + t * 0.006;
-      (earthClouds.material as THREE.MeshPhongMaterial).opacity = 0.55 * earthFade;
-      earthClouds.visible = earthFade > 0.02;
+      const cloudFade = 1 - seg(p, 0.6, 0.72);
+      (earthClouds.material as THREE.MeshPhongMaterial).opacity = 0.4 * cloudFade;
+      earthClouds.visible = cloudFade > 0.02 && p < 0.72;
       earth.visible = earthFade > 0.02;
 
       // star streak feel: stretch + fade as we enter
