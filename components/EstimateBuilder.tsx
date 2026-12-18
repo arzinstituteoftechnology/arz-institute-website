@@ -27,6 +27,34 @@ const SERVICES: Service[] = [
     ],
   },
   {
+    id: "evbike", icon: "🏍️", title: "EV Bike Website", desc: "Electric bike showroom / dealer website", base: 90000,
+    options: [
+      { id: "models-ev", label: "Bike models & prices", desc: "Har model ki detail, range, battery", price: 25000 },
+      { id: "booking-ev", label: "Online booking", desc: "Test ride / booking form", price: 30000 },
+      { id: "emi-ev", label: "Installment calculator", desc: "Qistoon ka hisaab online", price: 25000 },
+      { id: "service-ev", label: "Service & spare parts", desc: "Service booking, parts list", price: 35000 },
+      { id: "dealer-ev", label: "Dealer / branch pages", desc: "Har branch ki alag page", price: 30000 },
+    ],
+  },
+  {
+    id: "localstore", icon: "🏪", title: "Local Store Website", desc: "Dukaan / local business website", base: 45000,
+    options: [
+      { id: "catalog-ls", label: "Products catalogue", desc: "Items photos aur rates ke saath", price: 20000 },
+      { id: "wa-order-ls", label: "WhatsApp ordering", desc: "Order seedha WhatsApp par", price: 15000 },
+      { id: "maps-ls", label: "Google Maps & profile", desc: "Maps par dukaan nazar aaye", price: 15000 },
+      { id: "offers-ls", label: "Offers / sale page", desc: "Discounts aur deals", price: 12000 },
+    ],
+  },
+  {
+    id: "portfolio", icon: "👤", title: "Personal Portfolio Website", desc: "Apna kaam duniya ko dikhayein", base: 35000,
+    options: [
+      { id: "gallery-pf", label: "Work gallery", desc: "Projects photos/videos", price: 15000 },
+      { id: "cv-pf", label: "CV / resume download", desc: "PDF resume button", price: 8000 },
+      { id: "blog-pf", label: "Blog section", desc: "Articles likhne ki jagah", price: 18000 },
+      { id: "booking-pf", label: "Hire me / booking form", desc: "Client seedha rabta kare", price: 12000 },
+    ],
+  },
+  {
     id: "ecommerce", icon: "🛒", title: "E-commerce Store", desc: "Online shop with orders", base: 150000,
     options: [
       { id: "cod", label: "Cash on Delivery", desc: "COD checkout", price: 20000 },

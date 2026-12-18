@@ -14,6 +14,21 @@ const services = [
     text: "Fast, modern, mobile-friendly websites — from a simple business site to a complete web application with admin panel, database and user accounts.",
   },
   {
+    icon: "🏍️",
+    title: "EV Bike & Dealer Websites",
+    text: "Electric bike showroom websites with models, prices, battery range, installment calculator, test-ride booking and service pages.",
+  },
+  {
+    icon: "🏪",
+    title: "Local Store Websites",
+    text: "Websites for local shops and businesses — product catalogue, WhatsApp ordering, Google Maps presence and offers page.",
+  },
+  {
+    icon: "👤",
+    title: "Personal Portfolio Websites",
+    text: "Portfolio websites for freelancers and professionals — work gallery, CV download, blog and hire-me booking form.",
+  },
+  {
     icon: "🛒",
     title: "E-commerce Website Development",
     text: "Online stores and multi-vendor marketplaces with product catalogues, cart, checkout, cash on delivery, wallets and seller dashboards.",
