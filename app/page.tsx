@@ -55,6 +55,11 @@ const services = [
     text: "We add your local store, shop or business location on Google Maps & Search — photos, timings, services and reviews setup, so nearby customers find you first.",
   },
   {
+    icon: "🧾",
+    title: "Installment Management Software",
+    text: "Qistoon ka mukammal system — customers, monthly installments, due dates, reminders, receipts and complete hisaab reports for shops and dealers.",
+  },
+  {
     icon: "📣",
     title: "Social Media Marketing",
     text: "Facebook, Instagram and TikTok page management and growth campaigns that turn followers into real customers.",

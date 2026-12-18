@@ -116,6 +116,17 @@ const SERVICES: Service[] = [
     ],
   },
   {
+    id: "installment", icon: "🧾", title: "Installment Management Software", desc: "Qistoon ka hisaab system", base: 90000,
+    options: [
+      { id: "offline-i", label: "Offline software", desc: "Bina internet, ek computer par", price: 0 },
+      { id: "online-i", label: "Online (cloud) software", desc: "Mobile/computer kahin se bhi, auto backup", price: 50000 },
+      { id: "reminder-i", label: "SMS / WhatsApp reminders", desc: "Qist due hone par auto message", price: 35000 },
+      { id: "receipt-i", label: "Receipts & printing", desc: "Qist ki raseed print", price: 20000 },
+      { id: "reports-i", label: "Reports & defaulter list", desc: "Baqaya aur late customers ki report", price: 30000 },
+      { id: "branches-i", label: "Multi-branch", desc: "Sab branches ek system mein", price: 70000 },
+    ],
+  },
+  {
     id: "game", icon: "🎮", title: "Game Development", desc: "Android / iOS game", base: 300000,
     options: [
       { id: "ios-g", label: "iOS version too", desc: "iPhone par bhi", price: 150000 },

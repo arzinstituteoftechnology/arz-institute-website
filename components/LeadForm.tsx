@@ -12,6 +12,7 @@ const SERVICES = [
   "Custom Software",
   "Poultry Farm Software",
   "Restaurant POS Software",
+  "Installment Management Software",
   "Mobile App",
   "Game Development (Android/iOS)",
   "Google Maps Listing",
