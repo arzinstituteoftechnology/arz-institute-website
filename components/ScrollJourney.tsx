@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { WELCOME_AUDIO } from "@/lib/welcomeAudio";
+import { installVoiceUnlock, playVoice } from "@/lib/voice";
 
 /**
  * Scroll journey hero:
@@ -177,14 +178,10 @@ export default function ScrollJourney() {
     }
     if (welcomedRef.current || !soundOn) return;
     welcomedRef.current = true;
-    try {
-      const audio = new Audio(WELCOME_AUDIO);
-      audio.volume = 1; // loudest
-      void audio.play();
-    } catch {
-      /* audio not available */
-    }
+    playVoice(WELCOME_AUDIO);
   }, [progress, soundOn]);
+
+  useEffect(() => installVoiceUnlock(), []);
 
   useEffect(() => {
     soundRef.current.on = soundOn;

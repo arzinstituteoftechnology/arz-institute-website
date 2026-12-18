@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FORM_AUDIO } from "@/lib/welcomeAudio";
+import { playVoice } from "@/lib/voice";
 
 const SERVICES = [
   "Website",
@@ -42,13 +43,7 @@ export default function LeadForm() {
       (entries) => {
         if (entries[0].isIntersecting && !spokenRef.current) {
           spokenRef.current = true;
-          try {
-            const audio = new Audio(FORM_AUDIO);
-            audio.volume = 1;
-            void audio.play();
-          } catch {
-            /* audio not available */
-          }
+          playVoice(FORM_AUDIO);
           io.disconnect();
         }
       },
