@@ -125,7 +125,7 @@ export default function LeadForm() {
         />
       </label>
       <button className="btn btn-primary btn-lg" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Sending…" : "Request Quote"}
+        {status === "sending" ? "Sending…" : "Send Message"}
       </button>
       {status === "saved" && (
         <p className="form-note ok">
