@@ -251,3 +251,20 @@ a:hover{text-decoration:underline}
 /* Neon borders on work + service cards */
 .work-card,.service-card{position:relative}
 .work-card::before,.service-card::before{content:'';position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--neon-angle),#0b66ff,#38bdf8,#a855f7,#ec4899,#f59e0b,#22c55e,#0b66ff);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:neonSpin 4s linear infinite;pointer-events:none}
+
+/* Rich hover effects everywhere */
+.estimate-card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s}
+.estimate-card:hover{transform:translateY(-8px) scale(1.03);box-shadow:0 22px 44px rgba(11,102,255,.22);background:linear-gradient(160deg,#eff6ff,#fdf4ff)}
+.estimate-card:hover .estimate-icon{transform:scale(1.3) rotate(-8deg)}
+.estimate-icon{transition:transform .35s cubic-bezier(.2,.8,.2,1);display:inline-block}
+.estimate-card:active{transform:scale(.98)}
+.btn{transition:transform .25s,box-shadow .25s,background .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(11,102,255,.35)}
+.btn:active{transform:scale(.97)}
+.estimate-chip{transition:transform .25s,box-shadow .25s,border-color .25s,background .25s}
+.estimate-chip:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(11,102,255,.2);border-color:#38bdf8}
+.work-card:hover,.service-card:hover{transform:translateY(-10px) scale(1.02)}
+a{transition:color .2s}
+.footer-grid a:hover,.contact-card a:hover{color:#38bdf8}
+.wa-float{transition:transform .3s}
+.wa-float:hover{transform:scale(1.15) rotate(6deg)}
