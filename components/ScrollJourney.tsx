@@ -91,6 +91,70 @@ function makeCloudTexture(): THREE.Texture {
   return tex;
 }
 
+
+function bandTexture(colors: string[], spot = false): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext("2d")!;
+  let y = 0;
+  let i = 0;
+  while (y < 512) {
+    const h = 18 + Math.random() * 46;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fillRect(0, y, 1024, h + 2);
+    // wavy edge
+    ctx.beginPath();
+    for (let x = 0; x <= 1024; x += 16) {
+      const yy = y + h + Math.sin(x / 90 + i) * 5;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.lineTo(1024, y + h + 14); ctx.lineTo(0, y + h + 14); ctx.closePath();
+    ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
+    y += h; i++;
+  }
+  if (spot) {
+    const g = ctx.createRadialGradient(680, 320, 4, 680, 320, 62);
+    g.addColorStop(0, "#e0653a"); g.addColorStop(0.7, "#c94f2e"); g.addColorStop(1, "rgba(201,79,46,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(680, 320, 78, 44, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function rockyTexture(base: string, dark: string, light: string): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = base; ctx.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? dark : light;
+    ctx.globalAlpha = 0.12 + Math.random() * 0.3;
+    ctx.beginPath();
+    ctx.ellipse(Math.random() * 1024, Math.random() * 512, 6 + Math.random() * 60, 4 + Math.random() * 30, Math.random() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.fillRect(0, 0, 1024, 18); ctx.fillRect(0, 494, 1024, 18);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function glowSpriteTexture(inner: string, outer: string): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, inner);
+  g.addColorStop(0.25, outer);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -262,6 +326,119 @@ export default function ScrollJourney() {
       scene.add(line);
     }
 
+
+    // --- Other planets + sun + galaxy (creative space scene) ---
+    const planets: { mesh: THREE.Mesh; spin: number }[] = [];
+    const addPlanet = (
+      tex: THREE.Texture, radius: number, pos: [number, number, number], spin: number,
+    ) => {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 64, 48),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }),
+      );
+      m.position.set(...pos);
+      scene.add(m);
+      planets.push({ mesh: m, spin });
+      return m;
+    };
+    // Jupiter (left, big)
+    addPlanet(
+      bandTexture(["#d8b48f", "#b98a5e", "#e8d3ae", "#a9764f", "#e3c298", "#c49a6c"], true),
+      3.4, [-15, 2.5, -52], 0.05,
+    );
+    // Saturn with rings (right)
+    const saturn = addPlanet(
+      bandTexture(["#e6d3a3", "#d9bd85", "#f0e2ba", "#cdb07c"]),
+      2.3, [17, 6, -58], 0.04,
+    );
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(3.1, 5.2, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0xd9c49a, side: THREE.DoubleSide, transparent: true, opacity: 0.75,
+      }),
+    );
+    ring.rotation.x = Math.PI / 2.35;
+    ring.position.copy(saturn.position);
+    scene.add(ring);
+    // Mars (small, upper left-center)
+    addPlanet(rockyTexture("#b5533c", "#7c3524", "#d98a68"), 1.05, [-7.5, 8.5, -48], 0.06);
+    // Neptune (blue, lower right)
+    addPlanet(
+      bandTexture(["#2f5fd0", "#2450b8", "#4a7de0", "#1d439e"]),
+      1.7, [13.5, -7.5, -50], 0.05,
+    );
+    // Venus-like golden planet (far left low)
+    addPlanet(
+      bandTexture(["#e8c88a", "#dcb26e", "#f2ddae", "#d1a55c"]),
+      1.25, [-18, -6, -56], 0.03,
+    );
+
+    // Sun with corona (upper right, proper radial glow)
+    const sunCore = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowSpriteTexture("rgba(255,255,240,1)", "rgba(255,190,80,0.55)"),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    sunCore.position.set(24, 14, -85);
+    sunCore.scale.set(17, 17, 1);
+    scene.add(sunCore);
+    const sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowSpriteTexture("rgba(255,210,120,0.5)", "rgba(255,140,40,0.12)"),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    sunHalo.position.copy(sunCore.position);
+    sunHalo.scale.set(46, 46, 1);
+    scene.add(sunHalo);
+
+    // Spiral galaxy (points, upper-left background)
+    const galCount = 2600;
+    const galPos = new Float32Array(galCount * 3);
+    const galCol = new Float32Array(galCount * 3);
+    const galCenter = new THREE.Vector3(-26, 15, -105);
+    for (let i = 0; i < galCount; i++) {
+      const arm = (i % 2) * Math.PI;
+      const r = Math.pow(Math.random(), 1.6) * 17;
+      const ang = arm + r * 0.32 + (Math.random() - 0.5) * 0.55;
+      galPos[i * 3] = galCenter.x + Math.cos(ang) * r;
+      galPos[i * 3 + 1] = galCenter.y + Math.sin(ang) * r * 0.42 + (Math.random() - 0.5) * 1.4;
+      galPos[i * 3 + 2] = galCenter.z + (Math.random() - 0.5) * 3;
+      const warm = 1 - r / 19;
+      galCol[i * 3] = 0.75 + warm * 0.25;
+      galCol[i * 3 + 1] = 0.62 + warm * 0.2;
+      galCol[i * 3 + 2] = 1 - warm * 0.35;
+    }
+    const galGeo = new THREE.BufferGeometry();
+    galGeo.setAttribute("position", new THREE.BufferAttribute(galPos, 3));
+    galGeo.setAttribute("color", new THREE.BufferAttribute(galCol, 3));
+    const galaxy = new THREE.Points(galGeo, new THREE.PointsMaterial({
+      size: 0.32, vertexColors: true, transparent: true, opacity: 0.85,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    scene.add(galaxy);
+    const galCore = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowSpriteTexture("rgba(255,240,210,0.95)", "rgba(255,170,80,0.35)"),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    galCore.position.copy(galCenter);
+    galCore.scale.set(15, 8, 1);
+    scene.add(galCore);
+
+    // Asteroid belt (small rocks drifting)
+    const beltCount = 420;
+    const beltPos = new Float32Array(beltCount * 3);
+    for (let i = 0; i < beltCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 19 + Math.random() * 7;
+      beltPos[i * 3] = Math.cos(a) * r;
+      beltPos[i * 3 + 1] = -9 + (Math.random() - 0.5) * 2.4;
+      beltPos[i * 3 + 2] = -58 + Math.sin(a) * r * 0.35;
+    }
+    const beltGeo = new THREE.BufferGeometry();
+    beltGeo.setAttribute("position", new THREE.BufferAttribute(beltPos, 3));
+    const belt = new THREE.Points(beltGeo, new THREE.PointsMaterial({
+      color: 0xcbb59a, size: 0.16, transparent: true, opacity: 0.8, depthWrite: false,
+    }));
+    scene.add(belt);
+
     // Clouds (sprites rushing past near the end)
     const cloudTex = makeCloudTexture();
     const clouds: THREE.Sprite[] = [];
@@ -385,6 +562,19 @@ export default function ScrollJourney() {
       const earthFade = 1 - seg(p, 0.55, 0.72);
       earth.rotation.y = -1.9 + t * 0.02 + p * 1.6;
       moon.rotation.y = t * 0.01;
+      planets.forEach((pl) => {
+        pl.mesh.rotation.y = t * pl.spin;
+        pl.mesh.visible = p < 0.68;
+      });
+      ring.visible = p < 0.68;
+      galaxy.rotation.z = t * 0.008;
+      belt.rotation.y = t * 0.012;
+      const spaceFade = 1 - seg(p, 0.5, 0.72);
+      (galaxy.material as THREE.PointsMaterial).opacity = 0.85 * spaceFade;
+      (belt.material as THREE.PointsMaterial).opacity = 0.8 * spaceFade;
+      (sunCore.material as THREE.SpriteMaterial).opacity = spaceFade;
+      (sunHalo.material as THREE.SpriteMaterial).opacity = spaceFade;
+      (galCore.material as THREE.SpriteMaterial).opacity = spaceFade;
       moon.visible = earthFade > 0.02;
       const satAngle = t * 0.35;
       satellite.position.set(
