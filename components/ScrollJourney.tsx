@@ -218,7 +218,7 @@ export default function ScrollJourney() {
           map: nebulaTex,
           color: nebulaColors[i % nebulaColors.length],
           transparent: true,
-          opacity: 0.16,
+          opacity: 0.09,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
         }),
@@ -235,13 +235,13 @@ export default function ScrollJourney() {
         map: nebulaTex,
         color: 0xfff7cc,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.45,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),
     );
-    sunSprite.position.set(26, 13, -70);
-    sunSprite.scale.set(30, 30, 1);
+    sunSprite.position.set(30, 16, -80);
+    sunSprite.scale.set(18, 18, 1);
     scene.add(sunSprite);
 
     // Orbiting satellite (body + solar panels) around Earth
@@ -300,9 +300,9 @@ export default function ScrollJourney() {
       scene.add(s);
     }
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
-    sun.position.set(18, 8, 14);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.8);
+    sun.position.set(6, 4, 30);
     scene.add(sun);
 
     // ---- Sound: filtered noise = wind/whoosh, tied to scroll ----
@@ -397,7 +397,7 @@ export default function ScrollJourney() {
       camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
 
       const earthFade = 1 - seg(p, 0.55, 0.72);
-      earth.rotation.y = t * 0.02 + p * 1.6;
+      earth.rotation.y = -1.9 + t * 0.02 + p * 1.6;
       moon.rotation.y = t * 0.01;
       moon.visible = earthFade > 0.02;
       const satAngle = t * 0.35;
