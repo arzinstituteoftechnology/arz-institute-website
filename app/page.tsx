@@ -1,4 +1,4 @@
-import Hero3D from "@/components/Hero3D";
+import ScrollJourney from "@/components/ScrollJourney";
 import LeadForm from "@/components/LeadForm";
 import Nav from "@/components/Nav";
 
@@ -73,35 +73,7 @@ export default function Home() {
     <>
       <Nav />
 
-      <section className="hero" id="home">
-        <Hero3D />
-        <div className="container hero-content">
-          <p className="eyebrow light">Zafarwal · Narowal · Punjab — Open 24 Hours</p>
-          <h1>
-            Websites, Software &amp; Apps
-            <span className="grad"> that grow your business</span>
-          </h1>
-          <p className="hero-sub">
-            ARZ Institute of Technology builds full stack websites, e-commerce
-            stores, custom software and mobile apps — plus social media
-            marketing, content creation and ads that bring customers to your
-            door.
-          </p>
-          <div className="hero-cta">
-            <a className="btn btn-primary btn-lg" href={WA} target="_blank" rel="noopener">
-              Chat on WhatsApp
-            </a>
-            <a className="btn btn-glass btn-lg" href="#work">
-              See Our Work
-            </a>
-          </div>
-          <ul className="hero-points">
-            <li>Real, live projects — not templates</li>
-            <li>Local team in Zafarwal, serving Narowal district</li>
-            <li>Support after delivery, 24 hours</li>
-          </ul>
-        </div>
-      </section>
+      <ScrollJourney />
 
       <section className="section" id="services">
         <div className="container">

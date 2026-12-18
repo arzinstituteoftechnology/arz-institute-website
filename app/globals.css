@@ -134,3 +134,30 @@ a:hover{text-decoration:underline}
   .hero-content{padding-top:64px;padding-bottom:64px}
   .hero-content h1{font-size:32px}
 }
+
+/* Scroll journey hero */
+.journey{position:relative;height:430vh;background:#020617}
+.journey-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.journey-canvas{position:absolute;inset:0}
+.journey-canvas canvas{display:block}
+.journey-flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+.journey-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:0 8vw;color:#fff;transition:opacity .15s linear}
+.journey-title{font-size:64px;line-height:1.08;text-shadow:0 2px 30px rgba(0,0,0,.5);margin-bottom:26px}
+.journey-scroll-hint{font-size:17px;letter-spacing:1px;text-transform:uppercase;color:#bae6fd;font-weight:600}
+.journey-arrow{display:inline-block;animation:bounce 1.6s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.journey-mid{align-items:center;text-align:center;pointer-events:none}
+.journey-mid-text{font-size:34px;font-weight:700;text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.journey-hero-title{font-size:52px;line-height:1.12;margin-bottom:20px;max-width:760px;text-shadow:0 2px 24px rgba(2,32,71,.45)}
+.journey-hero-title .grad{background:linear-gradient(90deg,#e0f2fe,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.journey-hero .hero-sub{color:#f0f9ff;text-shadow:0 1px 14px rgba(2,32,71,.5)}
+.sound-toggle{position:absolute;right:22px;bottom:96px;z-index:5;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(2,6,23,.45);backdrop-filter:blur(6px);font-size:20px;cursor:pointer}
+.journey-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.18);z-index:5}
+.journey-progress>div{height:100%;background:linear-gradient(90deg,var(--blue),var(--ice));transition:width .1s linear}
+@media(max-width:720px){
+  .journey{height:380vh}
+  .journey-title{font-size:40px}
+  .journey-hero-title{font-size:32px}
+  .journey-mid-text{font-size:24px}
+  .sound-toggle{bottom:88px}
+}

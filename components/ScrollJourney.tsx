@@ -1,0 +1,425 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+
+/**
+ * Scroll journey hero:
+ * deep space -> fly toward Earth -> through the clouds -> website revealed.
+ * Scroll progress drives the camera; scroll velocity drives a WebAudio
+ * wind/whoosh sound (starts after first user interaction, mutable).
+ */
+
+function makeEarthTexture(): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  const ocean = ctx.createLinearGradient(0, 0, 0, 512);
+  ocean.addColorStop(0, "#1d4ed8");
+  ocean.addColorStop(0.5, "#0b66ff");
+  ocean.addColorStop(1, "#1e3a8a");
+  ctx.fillStyle = ocean;
+  ctx.fillRect(0, 0, 1024, 512);
+  // continents: clusters of blobs
+  const land = ["#22c55e", "#16a34a", "#a3a380", "#84cc16"];
+  for (let i = 0; i < 46; i++) {
+    const cx = Math.random() * 1024;
+    const cy = 70 + Math.random() * 372;
+    const blobs = 14 + Math.floor(Math.random() * 22);
+    for (let b = 0; b < blobs; b++) {
+      ctx.fillStyle = land[Math.floor(Math.random() * land.length)];
+      ctx.globalAlpha = 0.75 + Math.random() * 0.25;
+      ctx.beginPath();
+      ctx.ellipse(
+        cx + (Math.random() - 0.5) * 130,
+        cy + (Math.random() - 0.5) * 70,
+        8 + Math.random() * 30,
+        6 + Math.random() * 20,
+        Math.random() * Math.PI,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+  // ice caps
+  ctx.fillStyle = "rgba(255,255,255,0.95)";
+  ctx.fillRect(0, 0, 1024, 26);
+  ctx.fillRect(0, 486, 1024, 26);
+  // cloud swirls
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  for (let i = 0; i < 260; i++) {
+    ctx.beginPath();
+    ctx.ellipse(
+      Math.random() * 1024,
+      Math.random() * 512,
+      20 + Math.random() * 70,
+      4 + Math.random() * 10,
+      (Math.random() - 0.5) * 0.6,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeCloudTexture(): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d")!;
+  for (let i = 0; i < 42; i++) {
+    const x = 128 + (Math.random() - 0.5) * 150;
+    const y = 140 + (Math.random() - 0.5) * 80;
+    const r = 26 + Math.random() * 58;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(255,255,255,0.85)");
+    g.addColorStop(0.6, "rgba(240,248,255,0.45)");
+    g.addColorStop(1, "rgba(240,248,255,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+export default function ScrollJourney() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const mountRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [soundOn, setSoundOn] = useState(true);
+  const soundRef = useRef({ on: true, ctx: null as AudioContext | null, gain: null as GainNode | null, filter: null as BiquadFilterNode | null });
+
+  useEffect(() => {
+    soundRef.current.on = soundOn;
+    if (!soundOn && soundRef.current.gain && soundRef.current.ctx) {
+      soundRef.current.gain.gain.setTargetAtTime(0, soundRef.current.ctx.currentTime, 0.1);
+    }
+  }, [soundOn]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const mount = mountRef.current;
+    if (!section || !mount) return;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020617);
+    const camera = new THREE.PerspectiveCamera(60, mount.clientWidth / mount.clientHeight, 0.1, 300);
+    camera.position.set(0, 0, 26);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(mount.clientWidth, mount.clientHeight);
+    mount.appendChild(renderer.domElement);
+
+    // Stars (points that streak as camera accelerates)
+    const starCount = 2200;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 90;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 55;
+      starPos[i * 3 + 2] = -Math.random() * 120 + 20;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.14, transparent: true, opacity: 0.95 }),
+    );
+    scene.add(stars);
+
+    // Earth
+    const earth = new THREE.Mesh(
+      new THREE.SphereGeometry(6, 64, 48),
+      new THREE.MeshStandardMaterial({ map: makeEarthTexture(), roughness: 0.85, metalness: 0.05 }),
+    );
+    earth.position.set(4.5, -1.5, -34);
+    scene.add(earth);
+
+    // Atmosphere glow (backside fresnel-ish shell)
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(6.55, 64, 48),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader:
+          "varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+        fragmentShader:
+          "varying vec3 vN; void main(){ float i = pow(0.72 - dot(vN, vec3(0.0,0.0,1.0)), 2.4); gl_FragColor = vec4(0.22,0.55,1.0,1.0) * i * 1.6; }",
+      }),
+    );
+    glow.position.copy(earth.position);
+    scene.add(glow);
+
+    // Clouds (sprites rushing past near the end)
+    const cloudTex = makeCloudTexture();
+    const clouds: THREE.Sprite[] = [];
+    for (let i = 0; i < 90; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: cloudTex,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const s = new THREE.Sprite(mat);
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 2.5 + Math.random() * 13;
+      s.position.set(
+        Math.cos(angle) * radius,
+        Math.sin(angle) * radius * 0.7,
+        -6 - Math.random() * 46,
+      );
+      const scale = 7 + Math.random() * 15;
+      s.scale.set(scale, scale * 0.62, 1);
+      clouds.push(s);
+      scene.add(s);
+    }
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+    sun.position.set(18, 8, 14);
+    scene.add(sun);
+
+    // ---- Sound: filtered noise = wind/whoosh, tied to scroll ----
+    const ensureAudio = () => {
+      const s = soundRef.current;
+      if (s.ctx) {
+        if (s.ctx.state === "suspended") void s.ctx.resume();
+        return;
+      }
+      try {
+        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new AC();
+        const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < data.length; i++) {
+          const white = Math.random() * 2 - 1;
+          last = (last + 0.02 * white) / 1.02; // brown-ish noise
+          data[i] = last * 3.2;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 420;
+        filter.Q.value = 0.7;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        src.connect(filter).connect(gain).connect(ctx.destination);
+        src.start();
+        s.ctx = ctx;
+        s.gain = gain;
+        s.filter = filter;
+      } catch {
+        /* audio unavailable */
+      }
+    };
+    const onFirstInteract = () => ensureAudio();
+    window.addEventListener("pointerdown", onFirstInteract, { passive: true });
+    window.addEventListener("wheel", onFirstInteract, { passive: true });
+    window.addEventListener("touchstart", onFirstInteract, { passive: true });
+    window.addEventListener("keydown", onFirstInteract);
+
+    let target = 0;
+    let current = 0;
+    let lastScrollY = window.scrollY;
+    let velocity = 0;
+
+    const onScroll = () => {
+      const rect = section.getBoundingClientRect();
+      const total = section.offsetHeight - window.innerHeight;
+      target = clamp01(-rect.top / Math.max(total, 1));
+      velocity = Math.min(60, Math.abs(window.scrollY - lastScrollY));
+      lastScrollY = window.scrollY;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const onResize = () => {
+      if (!mount.clientWidth || !mount.clientHeight) return;
+      camera.aspect = mount.clientWidth / mount.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
+    };
+    window.addEventListener("resize", onResize);
+
+    const clock = new THREE.Clock();
+    let raf = 0;
+    let lastReported = -1;
+
+    const animate = () => {
+      raf = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      current += (target - current) * 0.065;
+      const p = current;
+      if (Math.abs(p - lastReported) > 0.004) {
+        lastReported = p;
+        setProgress(p);
+      }
+
+      // Phase 1 (0-.45): fly toward Earth
+      const fly = ease(seg(p, 0, 0.5));
+      // Phase 2 (.45-.75): enter atmosphere, clouds rush
+      const enter = ease(seg(p, 0.45, 0.78));
+      // Phase 3 (.72-1): clouds part, sky brightens, reveal
+      const reveal = ease(seg(p, 0.72, 1));
+
+      camera.position.z = 26 - fly * 34 - enter * 16;
+      camera.position.x = 4.5 * fly * (1 - reveal * 0.4);
+      camera.position.y = -1.5 * fly + reveal * 1.2;
+      camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
+
+      earth.rotation.y = t * 0.02 + p * 1.6;
+      const earthFade = 1 - seg(p, 0.62, 0.8);
+      (earth.material as THREE.MeshStandardMaterial).transparent = earthFade < 1;
+      (earth.material as THREE.MeshStandardMaterial).opacity = earthFade;
+      glow.visible = earthFade > 0.02;
+
+      // star streak feel: stretch + fade as we enter
+      stars.position.z = fly * 46;
+      (stars.material as THREE.PointsMaterial).opacity = 0.95 * (1 - enter);
+      (stars.material as THREE.PointsMaterial).size = 0.14 + fly * 0.3;
+
+      // clouds
+      const cloudIn = seg(p, 0.42, 0.62);
+      clouds.forEach((s, i) => {
+        const mat = s.material as THREE.SpriteMaterial;
+        mat.opacity = cloudIn * (0.55 + (i % 5) * 0.1) * (1 - reveal * 0.55);
+        s.position.z += 0; // positions fixed; camera moves through them
+      });
+
+      // sky color: space -> atmosphere blue -> bright sky
+      const space = new THREE.Color(0x020617);
+      const atmo = new THREE.Color(0x1d4ed8);
+      const sky = new THREE.Color(0x7dd3fc);
+      const col = space.clone().lerp(atmo, enter).lerp(sky, reveal);
+      scene.background = col;
+
+      // sound follows scroll velocity + phase
+      const s = soundRef.current;
+      if (s.ctx && s.gain && s.filter) {
+        velocity *= 0.92;
+        const inJourney = target > 0.001 && target < 0.999;
+        const vol = s.on && inJourney ? Math.min(0.5, velocity / 90 + enter * 0.12) : 0;
+        s.gain.gain.setTargetAtTime(vol, s.ctx.currentTime, 0.12);
+        s.filter.frequency.setTargetAtTime(320 + fly * 700 + velocity * 14, s.ctx.currentTime, 0.12);
+      }
+
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointerdown", onFirstInteract);
+      window.removeEventListener("wheel", onFirstInteract);
+      window.removeEventListener("touchstart", onFirstInteract);
+      window.removeEventListener("keydown", onFirstInteract);
+      if (soundRef.current.ctx) void soundRef.current.ctx.close();
+      soundRef.current.ctx = null;
+      renderer.dispose();
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Sprite) {
+          if ("geometry" in obj && obj.geometry) obj.geometry.dispose();
+          const mat = obj.material as THREE.Material | THREE.Material[];
+          if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
+          else if (mat) mat.dispose();
+        }
+      });
+      mount.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  const introOpacity = 1 - seg(progress, 0.08, 0.3);
+  const midOpacity = seg(progress, 0.3, 0.45) * (1 - seg(progress, 0.58, 0.72));
+  const heroOpacity = seg(progress, 0.8, 0.97);
+  const flash = seg(progress, 0.74, 0.86) * (1 - seg(progress, 0.86, 1));
+
+  return (
+    <section ref={sectionRef} className="journey" id="home" aria-label="ARZ Institute of Technology">
+      <div className="journey-sticky">
+        <div ref={mountRef} className="journey-canvas" aria-hidden="true" />
+        <div className="journey-flash" style={{ opacity: flash * 0.85 }} aria-hidden="true" />
+
+        <div className="journey-overlay" style={{ opacity: introOpacity, pointerEvents: introOpacity > 0.5 ? "auto" : "none" }}>
+          <p className="eyebrow light">ARZ Institute of Technology — Zafarwal · Narowal</p>
+          <h1 className="journey-title">
+            Your journey
+            <br />
+            begins here.
+          </h1>
+          <p className="journey-scroll-hint">
+            Scroll to explore <span className="journey-arrow">↓</span>
+          </p>
+        </div>
+
+        <div className="journey-overlay journey-mid" style={{ opacity: midOpacity }} aria-hidden="true">
+          <p className="journey-mid-text">Entering your world…</p>
+        </div>
+
+        <div
+          className="journey-overlay journey-hero"
+          style={{
+            opacity: heroOpacity,
+            transform: `translateY(${(1 - heroOpacity) * 36}px)`,
+            pointerEvents: heroOpacity > 0.6 ? "auto" : "none",
+          }}
+        >
+          <p className="eyebrow light">Zafarwal · Narowal · Punjab — Open 24 Hours</p>
+          <h2 className="journey-hero-title">
+            Websites, Software &amp; Apps
+            <span className="grad"> that grow your business</span>
+          </h2>
+          <p className="hero-sub">
+            ARZ Institute of Technology builds full stack websites, e-commerce
+            stores, custom software and mobile apps — plus social media
+            marketing, content creation and ads that bring customers to your door.
+          </p>
+          <div className="hero-cta">
+            <a
+              className="btn btn-primary btn-lg"
+              href="https://wa.me/923085366339?text=Assalam-o-Alaikum!%20Mujhe%20website%2Fsoftware%20banwana%20hai."
+              target="_blank"
+              rel="noopener"
+            >
+              Chat on WhatsApp
+            </a>
+            <a className="btn btn-glass btn-lg" href="#services">
+              See Our Services
+            </a>
+          </div>
+        </div>
+
+        <button
+          className="sound-toggle"
+          onClick={() => setSoundOn(!soundOn)}
+          aria-label={soundOn ? "Sound band karein" : "Sound chalayein"}
+          title={soundOn ? "Sound: ON" : "Sound: OFF"}
+        >
+          {soundOn ? "🔊" : "🔇"}
+        </button>
+        <div className="journey-progress" aria-hidden="true">
+          <div style={{ width: `${Math.round(progress * 100)}%` }} />
+        </div>
+      </div>
+    </section>
+  );
+}
