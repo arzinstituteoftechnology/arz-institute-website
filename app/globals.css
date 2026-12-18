@@ -230,3 +230,5 @@ a:hover{text-decoration:underline}
 .work-card:hover{transform:translateY(-8px);box-shadow:0 22px 46px rgba(0,0,0,.35)}
 .stat{transition:transform .3s}
 .stat:hover{transform:scale(1.06)}
+.footer-bottom{text-align:center}
+.footer-bottom p{margin:0 auto}
