@@ -117,6 +117,16 @@ const SERVICES: Service[] = [
     ],
   },
   {
+    id: "googlemaps", icon: "📍", title: "Google Maps Listing", desc: "Dukaan/shop Google Maps par add karein", base: 20000,
+    options: [
+      { id: "photos-gm", label: "Photos & logo upload", desc: "Dukaan ki tasaveer aur logo", price: 5000 },
+      { id: "services-gm", label: "Services & price list", desc: "Google par rates bhi nazar aayein", price: 5000 },
+      { id: "reviews-gm", label: "Reviews setup", desc: "Customer reviews ka system", price: 8000 },
+      { id: "posts-gm", label: "Monthly Google posts", desc: "Offers Google par post karein", price: 10000, monthly: true },
+      { id: "multi-gm", label: "Har extra location", desc: "Doosri branch bhi add", price: 12000 },
+    ],
+  },
+  {
     id: "marketing", icon: "📣", title: "Social Media Marketing", desc: "Monthly page management", base: 30000, monthly: true,
     options: [
       { id: "posts", label: "20 posts / month", desc: "Designed posts", price: 15000, monthly: true },

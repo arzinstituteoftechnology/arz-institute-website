@@ -49,6 +49,11 @@ const services = [
     text: "2D and 3D mobile games for Android and iPhone — levels, multiplayer, ads and in-app purchases, published on Play Store and App Store.",
   },
   {
+    icon: "📍",
+    title: "Google Maps Listing — Rs 20,000",
+    text: "We add your local store, shop or business location on Google Maps & Search — photos, timings, services and reviews setup, so nearby customers find you first.",
+  },
+  {
     icon: "📣",
     title: "Social Media Marketing",
     text: "Facebook, Instagram and TikTok page management and growth campaigns that turn followers into real customers.",
