@@ -56,6 +56,28 @@ const SERVICES: Service[] = [
     ],
   },
   {
+    id: "poultry", icon: "🐔", title: "Poultry Farm Software", desc: "Farm / meat shop hisaab kitab", base: 120000,
+    options: [
+      { id: "offline-p", label: "Offline software", desc: "Bina internet, ek computer par", price: 0 },
+      { id: "online-p", label: "Online (cloud) software", desc: "Mobile/computer kahin se bhi, auto backup", price: 60000 },
+      { id: "closing-p", label: "Daily closing & profit", desc: "Roz ka hisaab, munafa report", price: 45000 },
+      { id: "stock-p", label: "Stock & supply management", desc: "Purchase, supply, faraq, udhaar", price: 50000 },
+      { id: "multi-p", label: "Multi-branch / multi-shop", desc: "Sab shops ek system mein", price: 80000 },
+      { id: "sms-p", label: "SMS / WhatsApp reports", desc: "Roz report mobile par", price: 30000 },
+    ],
+  },
+  {
+    id: "restaurant", icon: "🍽️", title: "Restaurant POS Software", desc: "Restaurant / cafe billing system", base: 100000,
+    options: [
+      { id: "offline-r", label: "Offline POS", desc: "Bina internet billing", price: 0 },
+      { id: "online-r", label: "Online (cloud) POS", desc: "Live sales mobile par, backup", price: 55000 },
+      { id: "tables-r", label: "Tables & KOT", desc: "Dine-in tables, kitchen tickets", price: 40000 },
+      { id: "delivery-r", label: "Delivery & takeaway", desc: "Rider / order management", price: 35000 },
+      { id: "inventory-r", label: "Inventory & recipes", desc: "Stock, wastage, cost reports", price: 50000 },
+      { id: "branches-r", label: "Multi-branch", desc: "Sab branches ek panel se", price: 90000 },
+    ],
+  },
+  {
     id: "marketing", icon: "📣", title: "Social Media Marketing", desc: "Monthly page management", base: 30000, monthly: true,
     options: [
       { id: "posts", label: "20 posts / month", desc: "Designed posts", price: 15000, monthly: true },
