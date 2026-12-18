@@ -737,7 +737,7 @@ export default function ScrollJourney() {
         </div>
 
         <div
-          className="journey-overlay journey-hero"
+          className={"journey-overlay journey-hero" + (heroOpacity > 0.55 ? " hero-in" : "")}
           style={{
             opacity: heroOpacity,
             transform: `translateY(${(1 - heroOpacity) * 36}px)`,
