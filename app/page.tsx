@@ -1,5 +1,6 @@
 import ScrollJourney from "@/components/ScrollJourney";
 import LeadForm from "@/components/LeadForm";
+import EstimateBuilder from "@/components/EstimateBuilder";
 import Nav from "@/components/Nav";
 
 const WA =
@@ -102,6 +103,18 @@ export default function Home() {
               </a>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section className="section section-soft" id="estimate">
+        <div className="container">
+          <p className="eyebrow center">Price Estimate</p>
+          <h2 className="section-title">Apni price khud banayein</h2>
+          <p className="section-sub">
+            Service select karein, options choose karein — estimate foran samne,
+            PKR aur USD dono mein.
+          </p>
+          <EstimateBuilder />
         </div>
       </section>
 

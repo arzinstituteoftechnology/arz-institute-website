@@ -166,3 +166,35 @@ a:hover{text-decoration:underline}
 .journey-hero .eyebrow.light{color:#7dd3fc}
 .journey-hero .btn-glass{background:rgba(2,20,48,.55);border-color:rgba(255,255,255,.75)}
 .journey-mid-text{background:rgba(2,20,48,.35);padding:10px 26px;border-radius:999px}
+
+/* Estimate builder */
+.estimate-box{max-width:920px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:28px;box-shadow:0 18px 50px rgba(2,32,71,.08)}
+.estimate-steps{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.estimate-step{display:flex;align-items:center;gap:8px;font-weight:600;color:#64748b;background:#f1f5f9;border-radius:999px;padding:8px 14px;font-size:14px}
+.estimate-step span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#cbd5e1;color:#fff;font-size:13px}
+.estimate-step.active{color:#0b66ff;background:#e8f1ff}
+.estimate-step.active span{background:#0b66ff}
+.estimate-step.done{color:#16a34a}
+.estimate-step.done span{background:#16a34a}
+.estimate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.estimate-card{text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:5px;font:inherit;transition:border-color .15s,background .15s}
+.estimate-card:hover{border-color:#93c5fd}
+.estimate-card.selected{border-color:#0b66ff;background:#eff6ff}
+.estimate-card strong{font-size:17px;color:#0f172a}
+.estimate-card small{color:#64748b}
+.estimate-card em{font-style:normal;font-weight:700;color:#0b66ff;margin-top:4px}
+.estimate-icon{font-size:30px}
+.estimate-q{font-size:17px;color:#0f172a;margin:18px 0 12px}
+.estimate-row{display:flex;gap:10px;flex-wrap:wrap}
+.estimate-chip{border:2px solid #e2e8f0;background:#f8fafc;border-radius:999px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.estimate-chip.selected{border-color:#0b66ff;background:#eff6ff;color:#0b66ff}
+.estimate-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn-ghost{background:#f1f5f9;color:#0f172a}
+.estimate-result{text-align:center}
+.estimate-price{background:linear-gradient(135deg,#0b66ff,#38bdf8);color:#fff;border-radius:18px;padding:26px;margin:16px auto;max-width:520px;display:flex;flex-direction:column;gap:4px}
+.estimate-price span{opacity:.85;font-weight:600}
+.estimate-price strong{font-size:38px;line-height:1.1}
+.estimate-price em{font-style:normal;font-size:18px;opacity:.95}
+.estimate-note{color:#64748b;max-width:560px;margin:14px auto}
+.estimate-result .estimate-actions{justify-content:center}
+.estimate-restart{background:none;border:none;color:#0b66ff;font:inherit;font-weight:600;cursor:pointer;margin-top:16px;text-decoration:underline}

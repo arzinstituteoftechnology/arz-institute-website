@@ -1,0 +1,238 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+type Opt = { id: string; label: string; desc: string; price: number; monthly?: boolean };
+type Service = {
+  id: string;
+  icon: string;
+  title: string;
+  desc: string;
+  base: number;
+  monthly?: boolean;
+  options: Opt[];
+};
+
+const USD_RATE = 280; // approx PKR per USD, shown as estimate
+
+const SERVICES: Service[] = [
+  {
+    id: "website", icon: "🌐", title: "Website", desc: "Business / company website", base: 60000,
+    options: [
+      { id: "pages", label: "Extra pages (10+)", desc: "More sections & pages", price: 20000 },
+      { id: "admin", label: "Admin panel", desc: "Edit content yourself", price: 45000 },
+      { id: "booking", label: "Online booking / forms", desc: "Appointments & enquiries", price: 35000 },
+      { id: "seo", label: "Google SEO setup", desc: "Maps + search ranking base", price: 25000 },
+      { id: "multi", label: "Urdu + English", desc: "Two languages", price: 30000 },
+    ],
+  },
+  {
+    id: "ecommerce", icon: "🛒", title: "E-commerce Store", desc: "Online shop with orders", base: 150000,
+    options: [
+      { id: "cod", label: "Cash on Delivery", desc: "COD checkout", price: 20000 },
+      { id: "pay", label: "Online payments", desc: "Card / bank / wallet", price: 60000 },
+      { id: "seller", label: "Multi-vendor sellers", desc: "Other sellers can sell", price: 250000 },
+      { id: "products", label: "1000+ products upload", desc: "We add your catalogue", price: 50000 },
+      { id: "app-link", label: "Seller dashboard", desc: "Orders, wallet, reports", price: 90000 },
+    ],
+  },
+  {
+    id: "software", icon: "💻", title: "Custom Software", desc: "POS / ERP / management system", base: 200000,
+    options: [
+      { id: "inventory", label: "Inventory / stock", desc: "Stock in-out & alerts", price: 70000 },
+      { id: "accounts", label: "Accounts & reports", desc: "Profit, ledger, closing", price: 80000 },
+      { id: "branches", label: "Multi-branch", desc: "Branches connected online", price: 120000 },
+      { id: "backup", label: "Cloud backup", desc: "Auto daily backup", price: 40000 },
+      { id: "roles", label: "Staff roles & permissions", desc: "Cashier / manager access", price: 45000 },
+    ],
+  },
+  {
+    id: "app", icon: "📱", title: "Mobile App", desc: "Android / iOS app", base: 250000,
+    options: [
+      { id: "ios", label: "iOS version too", desc: "iPhone app", price: 120000 },
+      { id: "push", label: "Push notifications", desc: "Offers & updates", price: 35000 },
+      { id: "pay-app", label: "In-app payments", desc: "Pay inside the app", price: 70000 },
+      { id: "admin-app", label: "Admin panel", desc: "Control app content", price: 60000 },
+    ],
+  },
+  {
+    id: "marketing", icon: "📣", title: "Social Media Marketing", desc: "Monthly page management", base: 30000, monthly: true,
+    options: [
+      { id: "posts", label: "20 posts / month", desc: "Designed posts", price: 15000, monthly: true },
+      { id: "reels", label: "12 reels / month", desc: "Short videos", price: 25000, monthly: true },
+      { id: "ads-mgmt", label: "Ads management", desc: "FB / Insta / Google ads", price: 20000, monthly: true },
+      { id: "tiktok", label: "TikTok included", desc: "TikTok page too", price: 12000, monthly: true },
+    ],
+  },
+  {
+    id: "content", icon: "🎬", title: "Content Creation", desc: "Posts, reels, product media", base: 25000, monthly: true,
+    options: [
+      { id: "photo", label: "Product photography", desc: "Monthly shoot", price: 20000, monthly: true },
+      { id: "video", label: "Promo videos", desc: "4 videos / month", price: 30000, monthly: true },
+      { id: "logo", label: "Logo & branding", desc: "One-time brand kit", price: 35000 },
+    ],
+  },
+];
+
+const fmt = (n: number) => "Rs " + n.toLocaleString("en-PK");
+const usd = (n: number) => "$" + Math.round(n / USD_RATE).toLocaleString("en-US");
+
+export default function EstimateBuilder() {
+  const [step, setStep] = useState(0);
+  const [serviceId, setServiceId] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [timeline, setTimeline] = useState("normal");
+
+  const service = SERVICES.find((s) => s.id === serviceId) ?? null;
+
+  const totals = useMemo(() => {
+    if (!service) return { oneTime: 0, monthly: 0 };
+    let oneTime = service.monthly ? 0 : service.base;
+    let monthly = service.monthly ? service.base : 0;
+    service.options.forEach((o) => {
+      if (picked.has(o.id)) {
+        if (o.monthly) monthly += o.price;
+        else oneTime += o.price;
+      }
+    });
+    if (timeline === "fast") {
+      oneTime = Math.round(oneTime * 1.25);
+      monthly = Math.round(monthly * 1.15);
+    }
+    return { oneTime, monthly };
+  }, [service, picked, timeline]);
+
+  const toggle = (id: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const waText = service
+    ? `Assalam-o-Alaikum! Maine website par estimate banaya hai:\nService: ${service.title}\nOptions: ${
+        service.options.filter((o) => picked.has(o.id)).map((o) => o.label).join(", ") || "Basic"
+      }\nEstimate: ${totals.oneTime ? fmt(totals.oneTime) + " (" + usd(totals.oneTime) + ")" : ""}${
+        totals.monthly ? " + " + fmt(totals.monthly) + "/month (" + usd(totals.monthly) + "/month)" : ""
+      }\nMujhe is par baat karni hai.`
+    : "";
+  const waLink = "https://wa.me/923085366339?text=" + encodeURIComponent(waText);
+
+  return (
+    <div className="estimate-box">
+      <div className="estimate-steps">
+        {["Service select karein", "Options select karein", "Estimate"].map((label, i) => (
+          <div key={label} className={"estimate-step" + (step === i ? " active" : step > i ? " done" : "")}>
+            <span>{i + 1}</span> {label}
+          </div>
+        ))}
+      </div>
+
+      {step === 0 && (
+        <div className="estimate-grid">
+          {SERVICES.map((s) => (
+            <button
+              key={s.id}
+              className={"estimate-card" + (serviceId === s.id ? " selected" : "")}
+              onClick={() => {
+                setServiceId(s.id);
+                setPicked(new Set());
+                setStep(1);
+              }}
+            >
+              <span className="estimate-icon">{s.icon}</span>
+              <strong>{s.title}</strong>
+              <small>{s.desc}</small>
+              <em>
+                {fmt(s.base)}
+                {s.monthly ? " / month" : ""} se shuru
+              </em>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {step === 1 && service && (
+        <>
+          <p className="estimate-q">
+            {service.icon} <strong>{service.title}</strong> — jo features chahiye, select karein:
+          </p>
+          <div className="estimate-grid">
+            {service.options.map((o) => (
+              <button
+                key={o.id}
+                className={"estimate-card" + (picked.has(o.id) ? " selected" : "")}
+                onClick={() => toggle(o.id)}
+              >
+                <strong>{picked.has(o.id) ? "✓ " : ""}{o.label}</strong>
+                <small>{o.desc}</small>
+                <em>
+                  + {fmt(o.price)}
+                  {o.monthly ? " / month" : ""}
+                </em>
+              </button>
+            ))}
+          </div>
+          <p className="estimate-q">Kaam kitni jaldi chahiye?</p>
+          <div className="estimate-row">
+            <button className={"estimate-chip" + (timeline === "normal" ? " selected" : "")} onClick={() => setTimeline("normal")}>
+              Normal time
+            </button>
+            <button className={"estimate-chip" + (timeline === "fast" ? " selected" : "")} onClick={() => setTimeline("fast")}>
+              Jaldi chahiye (fast delivery)
+            </button>
+          </div>
+          <div className="estimate-actions">
+            <button className="btn btn-ghost" onClick={() => setStep(0)}>← Wapas</button>
+            <button className="btn btn-primary" onClick={() => setStep(2)}>Estimate dekhein →</button>
+          </div>
+        </>
+      )}
+
+      {step === 2 && service && (
+        <div className="estimate-result">
+          <p className="estimate-q">
+            {service.icon} <strong>{service.title}</strong>
+            {picked.size > 0 &&
+              " + " + service.options.filter((o) => picked.has(o.id)).map((o) => o.label).join(", ")}
+          </p>
+          {totals.oneTime > 0 && (
+            <div className="estimate-price">
+              <span>Estimated price</span>
+              <strong>{fmt(totals.oneTime)}</strong>
+              <em>≈ {usd(totals.oneTime)} USD</em>
+            </div>
+          )}
+          {totals.monthly > 0 && (
+            <div className="estimate-price">
+              <span>Monthly estimate</span>
+              <strong>{fmt(totals.monthly)} / month</strong>
+              <em>≈ {usd(totals.monthly)} USD / month</em>
+            </div>
+          )}
+          <p className="estimate-note">
+            Ye ek andaza (estimate) hai — final price aap ki exact requirements dekh kar confirm hogi.
+            USD rate approx Rs {USD_RATE} rakha gaya hai.
+          </p>
+          <div className="estimate-actions">
+            <button className="btn btn-ghost" onClick={() => setStep(1)}>← Options change karein</button>
+            <a className="btn btn-primary" href={waLink} target="_blank" rel="noopener">
+              Ye estimate WhatsApp par bhejein
+            </a>
+          </div>
+          <button
+            className="estimate-restart"
+            onClick={() => {
+              setStep(0);
+              setServiceId(null);
+              setPicked(new Set());
+            }}
+          >
+            Dobara shuru karein
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
