@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { FORM_AUDIO } from "@/lib/welcomeAudio";
 
 const SERVICES = [
   "Website",
@@ -29,6 +30,32 @@ type Status = "idle" | "sending" | "saved" | "whatsapp" | "error";
  */
 export default function LeadForm() {
   const [status, setStatus] = useState<Status>("idle");
+  const formRef = useRef<HTMLFormElement>(null);
+  const spokenRef = useRef(false);
+
+  // Female voice guidance when the client reaches this form
+  useEffect(() => {
+    const el = formRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !spokenRef.current) {
+          spokenRef.current = true;
+          try {
+            const audio = new Audio(FORM_AUDIO);
+            audio.volume = 1;
+            void audio.play();
+          } catch {
+            /* audio not available */
+          }
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -66,7 +93,7 @@ export default function LeadForm() {
   }
 
   return (
-    <form className="lead-form" onSubmit={onSubmit}>
+    <form className="lead-form" onSubmit={onSubmit} ref={formRef}>
       <h3>Get a free quote</h3>
       <label>
         Your name
