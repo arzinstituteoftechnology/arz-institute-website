@@ -37,6 +37,16 @@ const SERVICES: Service[] = [
     ],
   },
   {
+    id: "googlemaps", icon: "📍", title: "Google Maps Listing", desc: "Dukaan/shop Google Maps par add karein", base: 20000,
+    options: [
+      { id: "photos-gm", label: "Photos & logo upload", desc: "Dukaan ki tasaveer aur logo", price: 5000 },
+      { id: "services-gm", label: "Services & price list", desc: "Google par rates bhi nazar aayein", price: 5000 },
+      { id: "reviews-gm", label: "Reviews setup", desc: "Customer reviews ka system", price: 8000 },
+      { id: "posts-gm", label: "Monthly Google posts", desc: "Offers Google par post karein", price: 10000, monthly: true },
+      { id: "multi-gm", label: "Har extra location", desc: "Doosri branch bhi add", price: 12000 },
+    ],
+  },
+  {
     id: "localstore", icon: "🏪", title: "Local Store Website", desc: "Dukaan / local business website", base: 45000,
     options: [
       { id: "catalog-ls", label: "Products catalogue", desc: "Items photos aur rates ke saath", price: 20000 },
@@ -114,16 +124,6 @@ const SERVICES: Service[] = [
       { id: "ads-g", label: "Ads & in-app purchases", desc: "Game se kamai ka system", price: 80000 },
       { id: "levels-g", label: "50+ levels", desc: "Zyada levels & missions", price: 120000 },
       { id: "publish-g", label: "Play Store / App Store publish", desc: "Store par launch hum karein", price: 50000 },
-    ],
-  },
-  {
-    id: "googlemaps", icon: "📍", title: "Google Maps Listing", desc: "Dukaan/shop Google Maps par add karein", base: 20000,
-    options: [
-      { id: "photos-gm", label: "Photos & logo upload", desc: "Dukaan ki tasaveer aur logo", price: 5000 },
-      { id: "services-gm", label: "Services & price list", desc: "Google par rates bhi nazar aayein", price: 5000 },
-      { id: "reviews-gm", label: "Reviews setup", desc: "Customer reviews ka system", price: 8000 },
-      { id: "posts-gm", label: "Monthly Google posts", desc: "Offers Google par post karein", price: 10000, monthly: true },
-      { id: "multi-gm", label: "Har extra location", desc: "Doosri branch bhi add", price: 12000 },
     ],
   },
   {
