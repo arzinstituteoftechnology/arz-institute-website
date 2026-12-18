@@ -1,6 +1,7 @@
 import ScrollJourney from "@/components/ScrollJourney";
 import LeadForm from "@/components/LeadForm";
 import EstimateBuilder from "@/components/EstimateBuilder";
+import ScrollReveal from "@/components/ScrollReveal";
 import Nav from "@/components/Nav";
 
 const WA =
@@ -98,6 +99,7 @@ export default function Home() {
   return (
     <>
       <Nav />
+      <ScrollReveal />
 
       <ScrollJourney />
 
