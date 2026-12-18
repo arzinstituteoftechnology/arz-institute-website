@@ -101,7 +101,7 @@ const SERVICES: Service[] = [
       { id: "closing-p", label: "Daily closing & profit", desc: "Roz ka hisaab, munafa report", price: 45000 },
       { id: "stock-p", label: "Stock & supply management", desc: "Purchase, supply, faraq, udhaar", price: 50000 },
       { id: "multi-p", label: "Multi-branch / multi-shop", desc: "Sab shops ek system mein", price: 80000 },
-      { id: "sms-p", label: "SMS / WhatsApp reports", desc: "Roz report mobile par", price: 30000 },
+      { id: "email-p", label: "Email reports", desc: "Roz report email par", price: 30000 },
     ],
   },
   {
@@ -120,7 +120,7 @@ const SERVICES: Service[] = [
     options: [
       { id: "offline-i", label: "Offline software", desc: "Bina internet, ek computer par", price: 0 },
       { id: "online-i", label: "Online (cloud) software", desc: "Mobile/computer kahin se bhi, auto backup", price: 50000 },
-      { id: "reminder-i", label: "SMS / WhatsApp reminders", desc: "Qist due hone par auto message", price: 35000 },
+      { id: "reminder-i", label: "Email reminders", desc: "Qist due hone par auto email", price: 35000 },
       { id: "receipt-i", label: "Receipts & printing", desc: "Qist ki raseed print", price: 20000 },
       { id: "reports-i", label: "Reports & defaulter list", desc: "Baqaya aur late customers ki report", price: 30000 },
       { id: "branches-i", label: "Multi-branch", desc: "Sab branches ek system mein", price: 70000 },
