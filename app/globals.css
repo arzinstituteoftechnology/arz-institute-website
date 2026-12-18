@@ -198,3 +198,13 @@ a:hover{text-decoration:underline}
 .estimate-note{color:#64748b;max-width:560px;margin:14px auto}
 .estimate-result .estimate-actions{justify-content:center}
 .estimate-restart{background:none;border:none;color:#0b66ff;font:inherit;font-weight:600;cursor:pointer;margin-top:16px;text-decoration:underline}
+
+/* Latest text animation: gradient shine + rise-in */
+.journey-title{background:linear-gradient(110deg,#fff 30%,#7dd3fc 45%,#fff 60%,#c4b5fd 75%,#fff 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 5s linear infinite,titleRise 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shineMove{to{background-position:-220% 0}}
+@keyframes titleRise{from{opacity:0;transform:translateY(46px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.journey-scroll-hint{animation:hintPulse 2.2s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{opacity:.65;letter-spacing:1px}50%{opacity:1;letter-spacing:3px}}
+.journey-hero-title .grad{background:linear-gradient(110deg,#38bdf8,#818cf8,#e879f9,#38bdf8);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 4s linear infinite}
+.journey-mid-text{animation:midZoom 2.4s ease-in-out infinite}
+@keyframes midZoom{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}

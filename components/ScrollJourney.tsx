@@ -395,38 +395,51 @@ export default function ScrollJourney() {
     sunHalo.scale.set(46, 46, 1);
     scene.add(sunHalo);
 
-    // Spiral galaxy (points, upper-left background)
-    const galCount = 2600;
-    const galPos = new Float32Array(galCount * 3);
-    const galCol = new Float32Array(galCount * 3);
-    const galCenter = new THREE.Vector3(-26, 15, -105);
-    for (let i = 0; i < galCount; i++) {
-      const arm = (i % 2) * Math.PI;
-      const r = Math.pow(Math.random(), 1.6) * 17;
-      const ang = arm + r * 0.32 + (Math.random() - 0.5) * 0.55;
-      galPos[i * 3] = galCenter.x + Math.cos(ang) * r;
-      galPos[i * 3 + 1] = galCenter.y + Math.sin(ang) * r * 0.42 + (Math.random() - 0.5) * 1.4;
-      galPos[i * 3 + 2] = galCenter.z + (Math.random() - 0.5) * 3;
-      const warm = 1 - r / 19;
-      galCol[i * 3] = 0.75 + warm * 0.25;
-      galCol[i * 3 + 1] = 0.62 + warm * 0.2;
-      galCol[i * 3 + 2] = 1 - warm * 0.35;
-    }
-    const galGeo = new THREE.BufferGeometry();
-    galGeo.setAttribute("position", new THREE.BufferAttribute(galPos, 3));
-    galGeo.setAttribute("color", new THREE.BufferAttribute(galCol, 3));
-    const galaxy = new THREE.Points(galGeo, new THREE.PointsMaterial({
-      size: 0.32, vertexColors: true, transparent: true, opacity: 0.85,
-      depthWrite: false, blending: THREE.AdditiveBlending,
-    }));
-    scene.add(galaxy);
-    const galCore = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: glowSpriteTexture("rgba(255,240,210,0.95)", "rgba(255,170,80,0.35)"),
+
+
+    // Orbit rings around Earth with travelling dots
+    const orbitRings: THREE.Line[] = [];
+    const orbitDots: { mesh: THREE.Mesh; radius: number; speed: number; tilt: number; phase: number }[] = [];
+    [[8.6, 0.42], [10.4, -0.3]].forEach(([radius, tilt], ri) => {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 128; i++) {
+        const a = (i / 128) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius * Math.sin(tilt), Math.sin(a) * radius * Math.cos(tilt)));
+      }
+      const ringLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28 }),
+      );
+      ringLine.position.copy(earth.position);
+      scene.add(ringLine);
+      orbitRings.push(ringLine);
+      for (let d = 0; d < 3; d++) {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 12, 12),
+          new THREE.MeshBasicMaterial({ color: ri === 0 ? 0x7dd3fc : 0xfbbf24 }),
+        );
+        scene.add(dot);
+        orbitDots.push({ mesh: dot, radius, speed: 0.25 + ri * 0.12, tilt, phase: d * 2.1 });
+      }
+    });
+
+    // Comet with glowing tail crossing the sky
+    const comet = new THREE.Group();
+    const cometHead = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowSpriteTexture("rgba(255,255,255,1)", "rgba(125,211,252,0.6)"),
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
-    galCore.position.copy(galCenter);
-    galCore.scale.set(15, 8, 1);
-    scene.add(galCore);
+    cometHead.scale.set(2.6, 2.6, 1);
+    comet.add(cometHead);
+    const tailPts: THREE.Vector3[] = [];
+    for (let i = 0; i < 40; i++) tailPts.push(new THREE.Vector3(-i * 0.28, i * 0.13, 0));
+    const cometTail = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(tailPts),
+      new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 }),
+    );
+    comet.add(cometTail);
+    comet.position.set(-34, 16, -70);
+    scene.add(comet);
 
     // Asteroid belt (small rocks drifting)
     const beltCount = 420;
@@ -587,13 +600,27 @@ export default function ScrollJourney() {
       });
       moon.position.y = 5.5 + Math.sin(t * 0.28) * 0.4;
       ring.visible = p < 0.68;
-      galaxy.rotation.z = t * 0.008;
       belt.rotation.y = t * 0.012;
-      (galaxy.material as THREE.PointsMaterial).opacity = 0.85 * spaceFade;
+      orbitDots.forEach((d) => {
+        const a = t * d.speed + d.phase;
+        d.mesh.position.set(
+          earth.position.x + Math.cos(a) * d.radius,
+          earth.position.y + Math.sin(a) * d.radius * Math.sin(d.tilt),
+          earth.position.z + Math.sin(a) * d.radius * Math.cos(d.tilt),
+        );
+        d.mesh.visible = earthFade > 0.05;
+      });
+      orbitRings.forEach((r) => {
+        r.visible = earthFade > 0.05;
+        (r.material as THREE.LineBasicMaterial).opacity = 0.28 * earthFade;
+      });
+      const cometCycle = (t % 16) / 16;
+      comet.position.x = -36 + cometCycle * 78;
+      comet.position.y = 17 - cometCycle * 13;
+      comet.visible = p < 0.6 && cometCycle < 0.92;
       (belt.material as THREE.PointsMaterial).opacity = 0.8 * spaceFade;
       (sunCore.material as THREE.SpriteMaterial).opacity = spaceFade;
       (sunHalo.material as THREE.SpriteMaterial).opacity = spaceFade;
-      (galCore.material as THREE.SpriteMaterial).opacity = spaceFade;
       moon.visible = earthFade > 0.02;
       const satAngle = t * 0.35;
       satellite.position.set(
@@ -698,7 +725,7 @@ export default function ScrollJourney() {
           <h1 className="journey-title">
             Your journey
             <br />
-            begins here.
+            begins here
           </h1>
           <p className="journey-scroll-hint">
             Scroll to explore <span className="journey-arrow">↓</span>
