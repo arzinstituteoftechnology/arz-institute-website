@@ -241,3 +241,9 @@ a:hover{text-decoration:underline}
 .estimate-card::before{content:'';position:absolute;inset:-2px;border-radius:18px;padding:2px;background:conic-gradient(from var(--neon-angle),transparent 0deg,#38bdf8 60deg,#a855f7 120deg,transparent 180deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:neonSpin 3.5s linear infinite;opacity:0;transition:opacity .3s;pointer-events:none}
 .estimate-card:hover::before,.estimate-card.selected::before{opacity:1}
 @keyframes neonSpin{to{--neon-angle:360deg}}
+
+/* Neon on every inner card, always running */
+.estimate-box::before{display:none}
+.estimate-box{border:1px solid #e2e8f0}
+.estimate-card{border:none}
+.estimate-card::before{opacity:1;background:conic-gradient(from var(--neon-angle),#0b66ff,#38bdf8,#a855f7,#ec4899,#f59e0b,#22c55e,#0b66ff)}
