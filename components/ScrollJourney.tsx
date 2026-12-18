@@ -166,6 +166,47 @@ export default function ScrollJourney() {
   const [soundOn, setSoundOn] = useState(true);
   const soundRef = useRef({ on: true, ctx: null as AudioContext | null, gain: null as GainNode | null, filter: null as BiquadFilterNode | null });
 
+  const welcomedRef = useRef(false);
+
+  // Female voice welcome when the scroll journey completes
+  useEffect(() => {
+    if (progress < 0.92) {
+      if (progress < 0.4) welcomedRef.current = false;
+      return;
+    }
+    if (welcomedRef.current || !soundOn) return;
+    welcomedRef.current = true;
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth) return;
+      const speak = () => {
+        const utter = new SpeechSynthesisUtterance(
+          "Welcome... to A R Z Institute of Technology!",
+        );
+        const voices = synth.getVoices();
+        const female =
+          voices.find((v) => /zira|aria|jenny|samantha|female|google uk english female|microsoft aria/i.test(v.name)) ||
+          voices.find((v) => v.lang.startsWith("en") && /female/i.test(v.name)) ||
+          voices.find((v) => v.lang === "en-US") ||
+          voices[0];
+        if (female) utter.voice = female;
+        utter.lang = "en-US";
+        utter.volume = 1; // loudest
+        utter.rate = 0.82; // slow, sweet flow
+        utter.pitch = 1.25; // soft female tone
+        synth.cancel();
+        synth.speak(utter);
+      };
+      if (synth.getVoices().length === 0) {
+        synth.onvoiceschanged = () => speak();
+      } else {
+        speak();
+      }
+    } catch {
+      /* voice not available */
+    }
+  }, [progress, soundOn]);
+
   useEffect(() => {
     soundRef.current.on = soundOn;
     if (!soundOn && soundRef.current.gain && soundRef.current.ctx) {
