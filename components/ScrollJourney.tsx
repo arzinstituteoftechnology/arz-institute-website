@@ -10,7 +10,7 @@ import * as THREE from "three";
  * wind/whoosh sound (starts after first user interaction, mutable).
  */
 
-function makeEarthTexture(): THREE.Texture {
+function _makeEarthTextureUnused(): THREE.Texture {
   const c = document.createElement("canvas");
   c.width = 1024;
   c.height = 512;
@@ -157,10 +157,25 @@ export default function ScrollJourney() {
     );
     scene.add(stars);
 
-    // Earth
+    // Earth — real NASA Blue Marble texture
+    const texLoader = new THREE.TextureLoader();
+    texLoader.setCrossOrigin("anonymous");
+    const earthMap = texLoader.load(
+      "https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg",
+    );
+    earthMap.colorSpace = THREE.SRGBColorSpace;
+    const earthBump = texLoader.load(
+      "https://unpkg.com/three-globe@2.31.0/example/img/earth-topology.png",
+    );
     const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(6, 64, 48),
-      new THREE.MeshStandardMaterial({ map: makeEarthTexture(), roughness: 0.85, metalness: 0.05 }),
+      new THREE.SphereGeometry(6, 96, 64),
+      new THREE.MeshStandardMaterial({
+        map: earthMap,
+        bumpMap: earthBump,
+        bumpScale: 0.6,
+        roughness: 0.75,
+        metalness: 0.08,
+      }),
     );
     earth.position.set(4.5, -1.5, -34);
     scene.add(earth);
@@ -181,6 +196,85 @@ export default function ScrollJourney() {
     );
     glow.position.copy(earth.position);
     scene.add(glow);
+
+    // Moon with real texture
+    const moonMap = texLoader.load(
+      "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/moon_1024.jpg",
+    );
+    moonMap.colorSpace = THREE.SRGBColorSpace;
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.15, 48, 32),
+      new THREE.MeshStandardMaterial({ map: moonMap, roughness: 1 }),
+    );
+    moon.position.set(-13, 5.5, -42);
+    scene.add(moon);
+
+    // Nebula clouds (soft colored sprites far away)
+    const nebulaTex = makeCloudTexture();
+    const nebulaColors = [0x1d4ed8, 0x7c3aed, 0x0ea5e9, 0x312e81];
+    for (let i = 0; i < 14; i++) {
+      const neb = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: nebulaTex,
+          color: nebulaColors[i % nebulaColors.length],
+          transparent: true,
+          opacity: 0.16,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      neb.position.set((Math.random() - 0.5) * 110, (Math.random() - 0.5) * 60, -85 - Math.random() * 40);
+      const ns = 42 + Math.random() * 55;
+      neb.scale.set(ns, ns * 0.6, 1);
+      scene.add(neb);
+    }
+
+    // Sun glow sprite
+    const sunSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: nebulaTex,
+        color: 0xfff7cc,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    sunSprite.position.set(26, 13, -70);
+    sunSprite.scale.set(30, 30, 1);
+    scene.add(sunSprite);
+
+    // Orbiting satellite (body + solar panels) around Earth
+    const satellite = new THREE.Group();
+    const satBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.16, 0.3),
+      new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.9, roughness: 0.3 }),
+    );
+    satellite.add(satBody);
+    const panelGeo = new THREE.BoxGeometry(0.85, 0.02, 0.3);
+    const panelMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.7, roughness: 0.25 });
+    const panelL = new THREE.Mesh(panelGeo, panelMat);
+    panelL.position.x = -0.55;
+    const panelR = new THREE.Mesh(panelGeo, panelMat);
+    panelR.position.x = 0.55;
+    satellite.add(panelL, panelR);
+    scene.add(satellite);
+
+    // Shooting stars
+    const meteors: { line: THREE.Line; life: number; speed: number }[] = [];
+    for (let i = 0; i < 5; i++) {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(-2.4, 1.1, 0),
+      ]);
+      const line = new THREE.Line(
+        geo,
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }),
+      );
+      line.position.set((Math.random() - 0.5) * 50, 8 + Math.random() * 14, -55);
+      meteors.push({ line, life: Math.random() * 6, speed: 14 + Math.random() * 10 });
+      scene.add(line);
+    }
 
     // Clouds (sprites rushing past near the end)
     const cloudTex = makeCloudTexture();
@@ -235,7 +329,7 @@ export default function ScrollJourney() {
         const filter = ctx.createBiquadFilter();
         filter.type = "bandpass";
         filter.frequency.value = 420;
-        filter.Q.value = 0.7;
+        filter.Q.value = 0.55;
         const gain = ctx.createGain();
         gain.gain.value = 0;
         src.connect(filter).connect(gain).connect(ctx.destination);
@@ -302,8 +396,33 @@ export default function ScrollJourney() {
       camera.position.y = -1.5 * fly + reveal * 1.2;
       camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
 
-      earth.rotation.y = t * 0.02 + p * 1.6;
       const earthFade = 1 - seg(p, 0.55, 0.72);
+      earth.rotation.y = t * 0.02 + p * 1.6;
+      moon.rotation.y = t * 0.01;
+      moon.visible = earthFade > 0.02;
+      const satAngle = t * 0.35;
+      satellite.position.set(
+        earth.position.x + Math.cos(satAngle) * 8.4,
+        earth.position.y + Math.sin(satAngle * 1.3) * 2.6,
+        earth.position.z + Math.sin(satAngle) * 8.4,
+      );
+      satellite.rotation.y = -satAngle;
+      satellite.visible = earthFade > 0.05 && p < 0.62;
+      meteors.forEach((m) => {
+        m.life += 0.016;
+        const cycle = m.life % 7;
+        if (cycle < 1.1 && p < 0.55) {
+          m.line.position.x += m.speed * 0.016;
+          m.line.position.y -= m.speed * 0.45 * 0.016;
+          (m.line.material as THREE.LineBasicMaterial).opacity =
+            Math.sin((cycle / 1.1) * Math.PI) * 0.9;
+        } else {
+          (m.line.material as THREE.LineBasicMaterial).opacity = 0;
+          if (cycle >= 6.9) {
+            m.line.position.set(-26 + Math.random() * 12, 9 + Math.random() * 13, -55);
+          }
+        }
+      });
       (earth.material as THREE.MeshStandardMaterial).transparent = earthFade < 1;
       (earth.material as THREE.MeshStandardMaterial).opacity = earthFade;
       glow.visible = earthFade > 0.02;
@@ -334,9 +453,9 @@ export default function ScrollJourney() {
       if (s.ctx && s.gain && s.filter) {
         velocity *= 0.92;
         const inJourney = target > 0.001 && target < 0.999;
-        const vol = s.on && inJourney ? Math.min(0.5, velocity / 90 + enter * 0.12) : 0;
+        const vol = s.on && inJourney ? Math.min(0.95, velocity / 38 + enter * 0.3 + fly * 0.08) : 0;
         s.gain.gain.setTargetAtTime(vol, s.ctx.currentTime, 0.12);
-        s.filter.frequency.setTargetAtTime(320 + fly * 700 + velocity * 14, s.ctx.currentTime, 0.12);
+        s.filter.frequency.setTargetAtTime(260 + fly * 950 + velocity * 22, s.ctx.currentTime, 0.1);
       }
 
       renderer.render(scene, camera);
