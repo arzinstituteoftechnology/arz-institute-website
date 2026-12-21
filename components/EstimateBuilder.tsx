@@ -138,6 +138,14 @@ const SERVICES: Service[] = [
     ],
   },
   {
+    id: "ads", icon: "🎯", title: "Ads Making", desc: "Facebook / Instagram / Google ads", base: 15000,
+    options: [
+      { id: "single-ad", label: "Single ad creative", desc: "Ek ad design + copy", price: 5000 },
+      { id: "ad-package", label: "Ad package (10 ads)", desc: "10 ad creatives ka package", price: 40000 },
+      { id: "monthly-ads", label: "Monthly ads management", desc: "Har month ads chalana aur report", price: 30000, monthly: true },
+    ],
+  },
+  {
     id: "marketing", icon: "📣", title: "Social Media Marketing", desc: "Monthly page management", base: 30000, monthly: true,
     options: [
       { id: "posts", label: "20 posts / month", desc: "Designed posts", price: 15000, monthly: true },

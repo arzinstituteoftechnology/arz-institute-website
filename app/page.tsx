@@ -3,6 +3,7 @@ import LeadForm from "@/components/LeadForm";
 import EstimateBuilder from "@/components/EstimateBuilder";
 import ScrollReveal from "@/components/ScrollReveal";
 import Nav from "@/components/Nav";
+import MapEmbed from "@/components/MapEmbed";
 
 const WA =
   "https://wa.me/923085366339?text=" +
@@ -136,6 +137,25 @@ const testimonials = [
   },
 ];
 
+const faqs = [
+  { q: "Website banwane ki price kitni hai?", a: "Local store website Rs 45,000 se, business website Rs 60,000 se aur e-commerce store Rs 150,000 se shuru hoti hai. Upar price estimate builder se apni exact estimate khud bana sakte hain — final price requirements dekh kar confirm hoti hai." },
+  { q: "Kaam mein kitna time lagta hai?", a: "Simple website aam tor par 1–2 haftay, e-commerce ya custom software 3–6 haftay lag sakta hai. Jaldi chahiye ho to fast delivery option bhi hai — time pehle din hi likh kar confirm karte hain." },
+  { q: "Payment kaise hoti hai? Advance kitna hai?", a: "Kaam advance payment se shuru hota hai aur baqi payment delivery par hoti hai. Har payment ki receipt milti hai, aur price pehle se likhi hui confirm hoti hai — beech mein koi hidden charge nahi." },
+  { q: "Domain aur hosting bhi aap dein ge?", a: "Ji, domain aur hosting hum setup kar dein ge aur website live kar ke dein ge. Domain aap ke naam par register hota hai taake ownership aap ke paas rahe." },
+  { q: "Delivery ke baad revisions aur support milegi?", a: "Agreed scope ke andar reasonable revisions included hain. Delivery ke baad bhi hum 24 hours available hain — koi masla ho to WhatsApp par message karein, jawab mil jayega." },
+  { q: "Kya aap Zafarwal/Narowal se bahar bhi kaam karte hain?", a: "Ji bilkul — hum online poore Pakistan aur bahar ke clients ke saath bhi kaam karte hain. Zafarwal aur Narowal ke clients hum se mil kar bhi baat kar sakte hain, baqi sab WhatsApp aur online meetings se ho jata hai." },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
 export default function Home() {
   return (
     <>
@@ -158,6 +178,14 @@ export default function Home() {
                 <div className="service-icon">{s.icon}</div>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
+                <a
+                  className="service-wa"
+                  href={"https://wa.me/923085366339?text=" + encodeURIComponent("Assalam-o-Alaikum! Mujhe " + s.title + " ki price chahiye.")}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  WhatsApp par price lein →
+                </a>
               </article>
             ))}
             <article className="service-card service-cta">
@@ -295,6 +323,25 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="section" id="faq">
+        <div className="container">
+          <p className="eyebrow center">FAQ</p>
+          <h2 className="section-title">Aksar poochay janay walay sawal</h2>
+          <div className="faq-list">
+            {faqs.map((f) => (
+              <details className="faq-item" key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          />
+        </div>
+      </section>
+
       <section className="section section-soft" id="contact">
         <div className="container">
           <p className="eyebrow center">Contact</p>
@@ -325,15 +372,7 @@ export default function Home() {
               </p>
               <h3>🕐 Timings</h3>
               <p>Open 24 hours, 7 days a week</p>
-              <div className="map-wrap">
-                <iframe
-                  title="ARZ Institute of Technology location — Zafarwal"
-                  src="https://www.google.com/maps?q=32.343086,74.894666&z=16&output=embed"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
+              <MapEmbed />
             </div>
             <LeadForm />
           </div>

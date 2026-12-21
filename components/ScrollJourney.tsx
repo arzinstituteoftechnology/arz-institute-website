@@ -371,7 +371,7 @@ export default function ScrollJourney() {
     // Jupiter (left, big)
     addPlanet(
       bandTexture(["#d8b48f", "#b98a5e", "#e8d3ae", "#a9764f", "#e3c298", "#c49a6c"], true),
-      3.6, [-21, 3.5, -56], 0.05,
+      3.6, [-27, 6.5, -58], 0.05,
     );
     // Saturn with rings (right)
     const saturn = addPlanet(
@@ -388,7 +388,7 @@ export default function ScrollJourney() {
     ring.position.copy(saturn.position);
     scene.add(ring);
     // Mars (small, upper left-center)
-    addPlanet(rockyTexture("#b5533c", "#7c3524", "#d98a68"), 1.05, [-11, 11, -52], 0.06);
+    addPlanet(rockyTexture("#b5533c", "#7c3524", "#d98a68"), 1.05, [-18, 14, -54], 0.06);
     // Neptune (blue, lower right)
     addPlanet(
       bandTexture(["#2f5fd0", "#2450b8", "#4a7de0", "#1d439e"]),
@@ -742,7 +742,7 @@ export default function ScrollJourney() {
         <div ref={mountRef} className="journey-canvas" aria-hidden="true" />
         <div className="journey-flash" style={{ opacity: flash * 0.22 }} aria-hidden="true" />
 
-        <div className="journey-overlay" style={{ opacity: introOpacity, pointerEvents: introOpacity > 0.5 ? "auto" : "none" }}>
+        <div className="journey-overlay journey-intro" style={{ opacity: introOpacity, pointerEvents: introOpacity > 0.5 ? "auto" : "none" }}>
           <p className="eyebrow light">ARZ Institute of Technology — Zafarwal · Narowal</p>
           <h1 className="journey-title">
             Your journey
@@ -789,6 +789,12 @@ export default function ScrollJourney() {
               See Our Services
             </a>
           </div>
+          <ul className="hero-badges">
+            <li><strong>13</strong><span>Services</span></li>
+            <li><strong>24 Hours</strong><span>Open, every day</span></li>
+            <li><strong>Zafarwal + Narowal</strong><span>Local team you can visit</span></li>
+            <li><strong>WhatsApp</strong><span>Fast reply, free quote</span></li>
+          </ul>
         </div>
 
         <button

@@ -304,3 +304,32 @@ section[id]{scroll-margin-top:84px}
 .legal{max-width:820px}
 .legal h2{color:var(--navy);margin:26px 0 8px;font-size:21px}
 .legal p{color:var(--muted);margin-bottom:12px}
+
+/* Improvements round 2 — 2026-12-21 */
+.journey-intro{background:linear-gradient(90deg,rgba(2,6,23,.62) 0%,rgba(2,6,23,.38) 55%,rgba(2,6,23,.05) 100%)}
+.journey-intro .eyebrow{text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.hero-badges{list-style:none;display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;max-width:860px;opacity:0}
+.journey-hero.hero-in .hero-badges{animation:heroRise 1s cubic-bezier(.2,.8,.2,1) 1.05s both}
+.hero-badges li{background:rgba(2,20,48,.55);border:1px solid rgba(125,211,252,.45);border-radius:14px;padding:14px 20px;backdrop-filter:blur(6px);display:flex;flex-direction:column;min-width:150px}
+.hero-badges strong{font-size:20px;color:#fff;line-height:1.2}
+.hero-badges span{font-size:13px;color:#bae6fd}
+.sound-toggle{position:fixed;right:22px;bottom:96px;z-index:70}
+@media(max-width:720px){.sound-toggle{bottom:88px}.hero-badges li{min-width:calc(50% - 7px);flex:1}}
+.service-card{display:flex;flex-direction:column}
+.service-wa{margin-top:auto;padding-top:16px;font-weight:700;color:#128c4b}
+.service-wa:hover{color:#0b6e3a}
+.faq-list{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.faq-item{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:6px 24px;transition:.25s}
+.faq-item:hover{box-shadow:var(--shadow);border-color:#c9ddff}
+.faq-item summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:17px;padding:16px 0;list-style:none;position:relative;padding-right:32px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";position:absolute;right:2px;top:12px;font-size:24px;color:var(--blue);transition:transform .25s}
+.faq-item[open] summary::after{transform:rotate(45deg)}
+.faq-item p{color:var(--muted);padding-bottom:18px}
+.map-facade{width:100%;height:100%;border:none;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(150deg,#e8f1ff,#f0fdf4);color:var(--navy);padding:20px;text-align:center}
+.map-facade .map-pin{font-size:40px}
+.map-facade span{color:var(--muted);font-size:14px}
+.map-facade .map-load{color:var(--blue);font-weight:700;font-size:15px;margin-top:6px}
+.not-found{text-align:center}
+.not-found-code{font-size:96px;font-weight:800;line-height:1;background:linear-gradient(110deg,var(--blue),var(--ice),#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+.not-found-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
