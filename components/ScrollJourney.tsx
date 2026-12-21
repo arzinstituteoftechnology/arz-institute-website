@@ -112,13 +112,27 @@ function bandTexture(colors: string[], spot = false): THREE.Texture {
     }
     ctx.lineTo(1024, y + h + 14); ctx.lineTo(0, y + h + 14); ctx.closePath();
     ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
+    // turbulent streaks inside the band for contrast
+    for (let k = 0; k < 26; k++) {
+      ctx.globalAlpha = 0.10 + Math.random() * 0.22;
+      ctx.fillStyle = Math.random() > 0.5 ? "#ffffff" : "#5b3418";
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * 1024, y + Math.random() * h, 30 + Math.random() * 110, 2 + Math.random() * 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     y += h; i++;
   }
   if (spot) {
-    const g = ctx.createRadialGradient(680, 320, 4, 680, 320, 62);
-    g.addColorStop(0, "#e0653a"); g.addColorStop(0.7, "#c94f2e"); g.addColorStop(1, "rgba(201,79,46,0)");
+    // pale rim so the spot pops against the bands
+    ctx.fillStyle = "rgba(255,244,220,0.9)";
+    ctx.beginPath(); ctx.ellipse(680, 320, 122, 70, 0, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createRadialGradient(680, 320, 4, 680, 320, 95);
+    g.addColorStop(0, "#ff7a3c"); g.addColorStop(0.55, "#d63c14"); g.addColorStop(0.85, "#a82a0e"); g.addColorStop(1, "rgba(168,42,14,0)");
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.ellipse(680, 320, 78, 44, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(680, 320, 112, 62, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,190,140,0.85)";
+    ctx.beginPath(); ctx.ellipse(652, 306, 44, 18, -0.15, 0, Math.PI * 2); ctx.fill();
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -140,6 +154,58 @@ function rockyTexture(base: string, dark: string, light: string): THREE.Texture 
   ctx.globalAlpha = 1;
   ctx.fillStyle = "rgba(255,255,255,0.9)";
   ctx.fillRect(0, 0, 1024, 18); ctx.fillRect(0, 494, 1024, 18);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function venusTexture(): THREE.Texture {
+  // Orange/amber swirly rocky surface — deliberately NOT banded,
+  // so Venus never reads as a small Jupiter/Saturn.
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext("2d")!;
+  const base = ctx.createLinearGradient(0, 0, 0, 512);
+  base.addColorStop(0, "#f59e0b");
+  base.addColorStop(0.5, "#ea7c1f");
+  base.addColorStop(1, "#c2570f");
+  ctx.fillStyle = base; ctx.fillRect(0, 0, 1024, 512);
+  // large swirling cloud/rock patches
+  const cols = ["#fbbf24", "#fde68a", "#b45309", "#92400e", "#ffedd5", "#d97706"];
+  for (let i = 0; i < 340; i++) {
+    ctx.fillStyle = cols[Math.floor(Math.random() * cols.length)];
+    ctx.globalAlpha = 0.10 + Math.random() * 0.30;
+    ctx.beginPath();
+    ctx.ellipse(
+      Math.random() * 1024, Math.random() * 512,
+      40 + Math.random() * 150, 10 + Math.random() * 34,
+      (Math.random() - 0.5) * 1.1, 0, Math.PI * 2,
+    );
+    ctx.fill();
+  }
+  // spiral swirls
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 26; i++) {
+    const cx = Math.random() * 1024, cy = Math.random() * 512;
+    ctx.strokeStyle = Math.random() > 0.5 ? "rgba(255,237,213,0.5)" : "rgba(146,64,14,0.45)";
+    ctx.lineWidth = 3 + Math.random() * 7;
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 3.2; a += 0.25) {
+      const r = 4 + a * (5 + Math.random() * 3);
+      const x = cx + Math.cos(a) * r * 1.7, y = cy + Math.sin(a) * r * 0.62;
+      if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  // dark rocky speckles
+  for (let i = 0; i < 500; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? "#7c2d12" : "#fff7ed";
+    ctx.globalAlpha = 0.08 + Math.random() * 0.22;
+    ctx.beginPath();
+    ctx.ellipse(Math.random() * 1024, Math.random() * 512, 3 + Math.random() * 16, 2 + Math.random() * 8, Math.random() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -214,8 +280,16 @@ export default function ScrollJourney() {
       starPos[i * 3 + 1] = (Math.random() - 0.5) * 55;
       starPos[i * 3 + 2] = -Math.random() * 120 + 20;
     }
+    const starCol = new Float32Array(starCount * 3);
+    const starPalette = [[1, 1, 1], [0.75, 0.87, 1], [1, 0.9, 0.75], [0.65, 0.95, 1]];
+    for (let i = 0; i < starCount; i++) {
+      const c = starPalette[Math.floor(Math.random() * starPalette.length)];
+      const b = 0.45 + Math.random() * 0.55;
+      starCol[i * 3] = c[0] * b; starCol[i * 3 + 1] = c[1] * b; starCol[i * 3 + 2] = c[2] * b;
+    }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute("color", new THREE.BufferAttribute(starCol, 3));
     const starCanvas = document.createElement("canvas");
     starCanvas.width = starCanvas.height = 64;
     const sctx = starCanvas.getContext("2d")!;
@@ -228,7 +302,7 @@ export default function ScrollJourney() {
     const stars = new THREE.Points(
       starGeo,
       new THREE.PointsMaterial({
-        color: 0xdbeafe,
+        vertexColors: true,
         size: 0.22,
         map: new THREE.CanvasTexture(starCanvas),
         transparent: true,
@@ -238,6 +312,24 @@ export default function ScrollJourney() {
       }),
     );
     scene.add(stars);
+    // Near star layer: fewer, bigger, brighter — gives real depth parallax
+    const nearCount = 320;
+    const nearPos = new Float32Array(nearCount * 3);
+    for (let i = 0; i < nearCount; i++) {
+      nearPos[i * 3] = (Math.random() - 0.5) * 70;
+      nearPos[i * 3 + 1] = (Math.random() - 0.5) * 42;
+      nearPos[i * 3 + 2] = -Math.random() * 45 + 14;
+    }
+    const nearGeo = new THREE.BufferGeometry();
+    nearGeo.setAttribute("position", new THREE.BufferAttribute(nearPos, 3));
+    const nearStars = new THREE.Points(
+      nearGeo,
+      new THREE.PointsMaterial({
+        color: 0xffffff, size: 0.42, map: new THREE.CanvasTexture(starCanvas),
+        transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending,
+      }),
+    );
+    scene.add(nearStars);
 
     // Earth — real NASA Blue Marble texture
     const texLoader = new THREE.TextureLoader();
@@ -285,6 +377,15 @@ export default function ScrollJourney() {
     earthClouds.renderOrder = 2;
     scene.add(earthClouds);
 
+    // Atmosphere rim glow behind Earth (subtle blue halo)
+    const earthGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowSpriteTexture("rgba(96,165,250,0.55)", "rgba(37,99,235,0.20)"),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8,
+    }));
+    earthGlow.position.set(earth.position.x, earth.position.y, earth.position.z - 1.5);
+    earthGlow.scale.set(16.5, 16.5, 1);
+    scene.add(earthGlow);
+
 
     // Moon with real texture
     const moonMap = texLoader.load(
@@ -300,7 +401,7 @@ export default function ScrollJourney() {
 
     // Nebula clouds (soft colored sprites far away)
     const nebulaTex = makeCloudTexture();
-    const nebulaColors = [0x1d4ed8, 0x7c3aed, 0x0ea5e9, 0x312e81];
+    const nebulaColors = [0x6d28d9, 0x0d9488, 0x7c3aed, 0x0891b2, 0xa21caf, 0x155e75];
     const nebulas: THREE.Sprite[] = [];
     for (let i = 0; i < 14; i++) {
       const neb = new THREE.Sprite(
@@ -308,7 +409,7 @@ export default function ScrollJourney() {
           map: nebulaTex,
           color: nebulaColors[i % nebulaColors.length],
           transparent: true,
-          opacity: 0.09,
+          opacity: 0.12,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
         }),
@@ -339,7 +440,7 @@ export default function ScrollJourney() {
 
     // Shooting stars
     const meteors: { line: THREE.Line; life: number; speed: number }[] = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 7; i++) {
       const geo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(0, 0, 0),
         new THREE.Vector3(-2.4, 1.1, 0),
@@ -349,7 +450,7 @@ export default function ScrollJourney() {
         new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }),
       );
       line.position.set((Math.random() - 0.5) * 50, 8 + Math.random() * 14, -55);
-      meteors.push({ line, life: Math.random() * 6, speed: 14 + Math.random() * 10 });
+      meteors.push({ line, life: Math.random() * 5, speed: 14 + Math.random() * 10 });
       scene.add(line);
     }
 
@@ -370,23 +471,32 @@ export default function ScrollJourney() {
     };
     // Jupiter (left, big)
     addPlanet(
-      bandTexture(["#d8b48f", "#b98a5e", "#e8d3ae", "#a9764f", "#e3c298", "#c49a6c"], true),
+      bandTexture(["#f3e2c2", "#9a5a2e", "#e8b877", "#6e3f1d", "#f7ead0", "#c47b3a", "#8a4f24"], true),
       3.6, [-27, 6.5, -58], 0.05,
     );
     // Saturn with rings (right)
     const saturn = addPlanet(
-      bandTexture(["#e6d3a3", "#d9bd85", "#f0e2ba", "#cdb07c"]),
+      bandTexture(["#f6ecc9", "#ecd9a8", "#fbf3da", "#e2cc96"]),
       2.4, [22, 8, -60], 0.04,
     );
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(3.1, 5.2, 96),
+      new THREE.RingGeometry(3.0, 5.7, 96),
       new THREE.MeshBasicMaterial({
-        color: 0xd9c49a, side: THREE.DoubleSide, transparent: true, opacity: 0.75,
+        color: 0xe9d6a4, side: THREE.DoubleSide, transparent: true, opacity: 0.92,
       }),
     );
-    ring.rotation.x = Math.PI / 2.35;
+    ring.rotation.set(Math.PI / 2.85, 0, -0.16);
     ring.position.copy(saturn.position);
     scene.add(ring);
+    const ringBand = new THREE.Mesh(
+      new THREE.RingGeometry(4.15, 4.55, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0xb99b62, side: THREE.DoubleSide, transparent: true, opacity: 0.85,
+      }),
+    );
+    ringBand.rotation.copy(ring.rotation);
+    ringBand.position.copy(saturn.position);
+    scene.add(ringBand);
     // Mars (small, upper left-center)
     addPlanet(rockyTexture("#b5533c", "#7c3524", "#d98a68"), 1.05, [-18, 14, -54], 0.06);
     // Neptune (blue, lower right)
@@ -394,26 +504,41 @@ export default function ScrollJourney() {
       bandTexture(["#2f5fd0", "#2450b8", "#4a7de0", "#1d439e"]),
       1.8, [19, -9.5, -54], 0.05,
     );
-    // Venus-like golden planet (far left low)
-    addPlanet(
-      bandTexture(["#e8c88a", "#dcb26e", "#f2ddae", "#d1a55c"]),
-      1.3, [-23, -8, -58], 0.03,
-    );
+    // Venus (far left low) — orange/amber swirly, clearly not banded
+    addPlanet(venusTexture(), 1.45, [-23, -8, -58], 0.03);
+
+    // Faint orbit path lines sweeping behind the planets
+    const orbitPaths: THREE.Line[] = [];
+    [[34, 13, 0x38bdf8, 0.13], [44, 17, 0xa78bfa, 0.10], [26, 10, 0x2dd4bf, 0.09]].forEach(([rx, ry, col, op]) => {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 160; i++) {
+        const a = (i / 160) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * (rx as number), Math.sin(a) * (ry as number), 0));
+      }
+      const path = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: col as number, transparent: true, opacity: op as number }),
+      );
+      path.position.set(0, 1, -72);
+      path.rotation.z = -0.06;
+      scene.add(path);
+      orbitPaths.push(path);
+    });
 
     // Sun with corona (upper right, proper radial glow)
     const sunCore = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: glowSpriteTexture("rgba(255,255,240,1)", "rgba(255,190,80,0.55)"),
+      map: glowSpriteTexture("rgba(255,252,230,1)", "rgba(255,165,50,0.65)"),
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
     sunCore.position.set(24, 14, -85);
     sunCore.scale.set(17, 17, 1);
     scene.add(sunCore);
     const sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: glowSpriteTexture("rgba(255,210,120,0.5)", "rgba(255,140,40,0.12)"),
+      map: glowSpriteTexture("rgba(255,190,90,0.55)", "rgba(255,110,25,0.16)"),
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
     sunHalo.position.copy(sunCore.position);
-    sunHalo.scale.set(46, 46, 1);
+    sunHalo.scale.set(54, 54, 1);
     scene.add(sunHalo);
 
 
@@ -617,10 +742,24 @@ export default function ScrollJourney() {
         neb.position.x += Math.sin(t * 0.07 + i * 1.9) * 0.006;
         neb.position.y += Math.cos(t * 0.05 + i * 2.4) * 0.004;
         (neb.material as THREE.SpriteMaterial).opacity =
-          (0.075 + Math.sin(t * 0.4 + i) * 0.03) * spaceFade;
+          (0.10 + Math.sin(t * 0.4 + i) * 0.035) * spaceFade;
       });
       moon.position.y = 5.5 + Math.sin(t * 0.28) * 0.4;
       ring.visible = p < 0.68;
+      ringBand.visible = p < 0.68;
+      ring.position.copy(saturn.position);
+      ringBand.position.copy(saturn.position);
+      orbitPaths.forEach((path) => {
+        path.visible = p < 0.68;
+        (path.material as THREE.LineBasicMaterial).opacity =
+          (path === orbitPaths[0] ? 0.13 : path === orbitPaths[1] ? 0.10 : 0.09) * spaceFade;
+      });
+      (earthGlow.material as THREE.SpriteMaterial).opacity = 0.8 * earthFade;
+      earthGlow.visible = earthFade > 0.02;
+      nearStars.position.z = fly * 30;
+      nearStars.rotation.y = t * 0.007;
+      (nearStars.material as THREE.PointsMaterial).opacity =
+        (0.75 + Math.sin(t * 2.3) * 0.2) * (1 - enter);
       belt.rotation.y = t * 0.012;
       orbitDots.forEach((d) => {
         const a = t * d.speed + d.phase;
@@ -653,7 +792,7 @@ export default function ScrollJourney() {
       satellite.visible = earthFade > 0.05 && p < 0.62;
       meteors.forEach((m) => {
         m.life += 0.016;
-        const cycle = m.life % 7;
+        const cycle = m.life % 5.2;
         if (cycle < 1.1 && p < 0.55) {
           m.line.position.x += m.speed * 0.016;
           m.line.position.y -= m.speed * 0.45 * 0.016;
@@ -661,7 +800,7 @@ export default function ScrollJourney() {
             Math.sin((cycle / 1.1) * Math.PI) * 0.9;
         } else {
           (m.line.material as THREE.LineBasicMaterial).opacity = 0;
-          if (cycle >= 6.9) {
+          if (cycle >= 5.1) {
             m.line.position.set(-26 + Math.random() * 12, 9 + Math.random() * 13, -55);
           }
         }
