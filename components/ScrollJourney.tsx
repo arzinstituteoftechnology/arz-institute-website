@@ -505,15 +505,15 @@ export default function ScrollJourney() {
     earthGlow.scale.set(16.5, 16.5, 1);
     scene.add(earthGlow);
 
-    // Pulsing location pin on Pakistan (Zafarwal 74.89E, 32.34N), child of Earth so it rotates with it.
+    // Pulsing location pin on Pakistan (near Zafarwal, nudged inward to 74.2E, 31.9N so it sits clearly inside the outline), child of Earth so it rotates with it.
     // Position math (verified): Three.js SphereGeometry UVs map the equirectangular
     // Blue Marble with u=(lon+180)/360, giving local point
     //   x = r*cos(lat)*cos(lon), y = r*sin(lat), z = -r*cos(lat)*sin(lon)
     // so this point sits exactly on the 70E/32N landmass (Pakistan). With the base
-    // earth.rotation.y = -2.878 rad (-164.89deg = -(90+74.89)deg) it transforms to
+    // earth.rotation.y = -2.866 rad (-164.2deg = -(90+74.2)deg) it transforms to
     // x=0, z=+r*cos(lat) — front-centre facing the camera when Asia is centred.
-    const pinLat = (32.34 * Math.PI) / 180;
-    const pinLon = (74.89 * Math.PI) / 180;
+    const pinLat = (31.9 * Math.PI) / 180;
+    const pinLon = (74.2 * Math.PI) / 180;
     const pinPos = new THREE.Vector3(
       6.08 * Math.cos(pinLat) * Math.cos(pinLon),
       6.08 * Math.sin(pinLat),
@@ -1001,12 +1001,12 @@ export default function ScrollJourney() {
       // swings to exact centre, tilt so 32N centres, then zoom into the pin.
       const pinZoom = ease(seg(p, 0.48, 0.67));
       // Blue Marble: rotation.y = -(90 + longitude)deg centres that longitude.
-      // -2.878 rad = -164.89deg centres 74.89E (Pakistan/Asia); gentle scroll turn
+      // -2.866 rad = -164.2deg centres 74.2E (Pakistan pin, nudged inside outline); gentle scroll turn
       // keeps Asia in view through the approach instead of swinging to Americas.
       // Blend along the shortest angular path to the exact pin-centring angle
       // so a long idle spin never unwinds in a dizzy reverse spin.
-      const freeSpinY = -2.878 + t * 0.02 + p * 0.9;
-      const pinDeltaY = Math.atan2(Math.sin(-2.878 - freeSpinY), Math.cos(-2.878 - freeSpinY));
+      const freeSpinY = -2.866 + t * 0.02 + p * 0.9;
+      const pinDeltaY = Math.atan2(Math.sin(-2.866 - freeSpinY), Math.cos(-2.866 - freeSpinY));
       earth.rotation.y = freeSpinY + pinDeltaY * pinZoom;
       // Tilt the globe so the pin latitude (32N) moves toward screen centre:
       // full centring is rotation.x = 32deg; use about half of it plus a
@@ -1107,7 +1107,7 @@ export default function ScrollJourney() {
       moon.visible = earthFade > 0.02;
       // Pin faces the camera at base rotation; fade it out as Earth spin/scroll
       // turn it toward the limb so depthTest:false never shows it through Earth.
-      const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.878) - 0.08) / 0.35);
+      const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.866) - 0.08) / 0.35);
       // Fade pin/label/outline out as the clouds arrive, before the
       // "Entering your world…" text appears, so they never overlap it.
       const pinExit = 1 - seg(p, 0.665, 0.72);
