@@ -561,6 +561,77 @@ export default function ScrollJourney() {
     pinLabel.renderOrder = 21;
     earth.add(pinLabel);
 
+    // Pakistan map highlight: simplified boundary polygon (lon/lat) projected
+    // onto the globe surface so the country's proper shape reads clearly
+    // during the approach/zoom, not just the Zafarwal pin. Points run
+    // clockwise: Makran coast -> Indus delta/Sir Creek -> Thar/Cholistan ->
+    // Punjab border -> Kashmir -> Gilgit/Khunjerab -> Wakhan/Chitral ->
+    // Khyber/Waziristan -> Balochistan/Iran border -> back to the coast.
+    const pakistanBorder: [number, number][] = [
+      [61.6, 25.2], [62.3, 25.2], [63.4, 25.2], [64.6, 25.3], [65.6, 25.2],
+      [66.6, 25.1], [67.4, 24.6], [68.2, 23.7], [69.5, 24.2], [70.1, 25.0],
+      [70.9, 26.3], [71.0, 27.3], [70.6, 28.2], [71.8, 29.0], [72.7, 29.8],
+      [73.9, 30.6], [74.5, 31.5], [74.9, 32.5], [75.0, 33.5], [74.8, 34.5],
+      [75.8, 35.2], [77.5, 35.6], [76.8, 36.5], [75.4, 36.9], [73.9, 36.8],
+      [72.8, 36.9], [71.8, 36.8], [71.2, 36.5], [70.9, 35.5], [71.5, 34.6],
+      [70.9, 33.9], [69.9, 33.0], [69.5, 32.2], [68.9, 31.3], [67.8, 30.9],
+      [66.5, 29.9], [64.4, 29.5], [62.2, 29.4], [61.6, 29.0], [61.5, 27.5],
+    ];
+    const latLonToVec = (lon: number, lat: number, r: number) => {
+      const la = (lat * Math.PI) / 180;
+      const lo = (lon * Math.PI) / 180;
+      return new THREE.Vector3(
+        r * Math.cos(la) * Math.cos(lo),
+        r * Math.sin(la),
+        -r * Math.cos(la) * Math.sin(lo),
+      );
+    };
+    // Translucent green fill: triangulate in lon/lat space, then project
+    // every vertex onto the sphere (r=6.10, above surface + clouds).
+    const pkContour = pakistanBorder.map(([lon, lat]) => new THREE.Vector2(lon, lat));
+    const pkFaces = THREE.ShapeUtils.triangulateShape(pkContour, []);
+    const pkFillPos = new Float32Array(pakistanBorder.length * 3);
+    pakistanBorder.forEach(([lon, lat], i) => {
+      const v = latLonToVec(lon, lat, 6.1);
+      pkFillPos.set([v.x, v.y, v.z], i * 3);
+    });
+    const pkFillGeo = new THREE.BufferGeometry();
+    pkFillGeo.setAttribute("position", new THREE.BufferAttribute(pkFillPos, 3));
+    pkFillGeo.setIndex(pkFaces.flat());
+    const pkFill = new THREE.Mesh(
+      pkFillGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0x22c55e, transparent: true, opacity: 0.16,
+        side: THREE.DoubleSide, depthWrite: false,
+      }),
+    );
+    pkFill.renderOrder = 3;
+    earth.add(pkFill);
+    // Glowing border: a thin tube following the boundary on the surface
+    // (LineBasicMaterial is always 1px, too faint at this scale), plus a
+    // wider, softer cyan halo tube underneath for the glow.
+    const pkCurve = new THREE.CatmullRomCurve3(
+      pakistanBorder.map(([lon, lat]) => latLonToVec(lon, lat, 6.13)),
+      true, "catmullrom", 0.08,
+    );
+    const pkGlow = new THREE.Mesh(
+      new THREE.TubeGeometry(pkCurve, 360, 0.055, 8, true),
+      new THREE.MeshBasicMaterial({
+        color: 0x22d3ee, transparent: true, opacity: 0.28,
+        depthWrite: false, blending: THREE.AdditiveBlending,
+      }),
+    );
+    pkGlow.renderOrder = 4;
+    earth.add(pkGlow);
+    const pkOutline = new THREE.Mesh(
+      new THREE.TubeGeometry(pkCurve, 360, 0.026, 8, true),
+      new THREE.MeshBasicMaterial({
+        color: 0x4ade80, transparent: true, opacity: 0.95, depthWrite: false,
+      }),
+    );
+    pkOutline.renderOrder = 5;
+    earth.add(pkOutline);
+
 
     // Moon with real texture
     const moonMap = texLoader.load(
@@ -1054,6 +1125,16 @@ export default function ScrollJourney() {
       pinLabel.position.copy(pinPos).addScaledVector(pinLabelOffset, labelFit);
       (pinLabel.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pinLabel.visible = pinAlpha > 0.02;
+      // Pakistan outline/fill fade with Earth + pin facing, strengthening
+      // during the pin zoom so the country shape is clearest on approach.
+      const pkPulse = 0.9 + Math.sin(t * 2.4) * 0.1;
+      (pkOutline.material as THREE.MeshBasicMaterial).opacity =
+        0.95 * pkPulse * pinAlpha * (0.55 + 0.45 * pinZoom);
+      (pkGlow.material as THREE.MeshBasicMaterial).opacity =
+        0.3 * pkPulse * pinAlpha * (0.55 + 0.45 * pinZoom);
+      (pkFill.material as THREE.MeshBasicMaterial).opacity =
+        0.18 * pinAlpha * (0.5 + 0.5 * pinZoom);
+      pkOutline.visible = pkGlow.visible = pkFill.visible = pinAlpha > 0.02;
       (satBlink.material as THREE.SpriteMaterial).opacity = Math.sin(t * 5) > 0.55 ? 1 : 0.08;
       planetRims.forEach((r) => {
         r.rim.position.y = r.baseY + Math.sin(t * 0.35 + r.phase) * 0.55;
