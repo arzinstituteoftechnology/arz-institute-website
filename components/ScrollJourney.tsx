@@ -369,6 +369,39 @@ export default function ScrollJourney() {
     );
     scene.add(nearStars);
 
+    // Few big cross-flare stars
+    const flareCanvas = document.createElement("canvas");
+    flareCanvas.width = flareCanvas.height = 128;
+    const fctx = flareCanvas.getContext("2d")!;
+    const fg = fctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    fg.addColorStop(0, "rgba(255,255,255,1)");
+    fg.addColorStop(0.18, "rgba(191,219,254,0.55)");
+    fg.addColorStop(1, "rgba(191,219,254,0)");
+    fctx.fillStyle = fg; fctx.fillRect(0, 0, 128, 128);
+    fctx.globalCompositeOperation = "lighter";
+    const spike = (rot: number) => {
+      fctx.save(); fctx.translate(64, 64); fctx.rotate(rot);
+      const lg = fctx.createLinearGradient(-64, 0, 64, 0);
+      lg.addColorStop(0, "rgba(255,255,255,0)");
+      lg.addColorStop(0.5, "rgba(255,255,255,0.95)");
+      lg.addColorStop(1, "rgba(255,255,255,0)");
+      fctx.fillStyle = lg; fctx.fillRect(-64, -2.2, 128, 4.4); fctx.restore();
+    };
+    spike(0); spike(Math.PI / 2);
+    const flareTex = new THREE.CanvasTexture(flareCanvas);
+    const flareStars: THREE.Sprite[] = [];
+    for (let i = 0; i < 14; i++) {
+      const fs = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: flareTex, transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, opacity: 0.85,
+        color: [0xffffff, 0xbfdbfe, 0xfde68a][i % 3],
+      }));
+      fs.position.set((Math.random() - 0.5) * 76, (Math.random() - 0.5) * 44, -38 - Math.random() * 45);
+      const fsc = 2.2 + Math.random() * 2.6;
+      fs.scale.set(fsc, fsc, 1);
+      flareStars.push(fs); scene.add(fs);
+    }
+
     // Earth — real NASA Blue Marble texture
     const texLoader = new THREE.TextureLoader();
     texLoader.setCrossOrigin("anonymous");
@@ -424,6 +457,30 @@ export default function ScrollJourney() {
     earthGlow.scale.set(16.5, 16.5, 1);
     scene.add(earthGlow);
 
+    // Pulsing location pin on Pakistan (~70E, 32N), child of Earth so it rotates with it.
+    // Earth local coords: rotation.y=-(90+lon) centres lon; local point for lon/lat:
+    const pinLat = (32 * Math.PI) / 180;
+    const pinLon = (70 * Math.PI) / 180;
+    const pinPos = new THREE.Vector3(
+      6.08 * Math.cos(pinLat) * Math.cos(pinLon),
+      6.08 * Math.sin(pinLat),
+      -6.08 * Math.cos(pinLat) * Math.sin(pinLon),
+    );
+    const pin = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowSpriteTexture("rgba(255,255,255,1)", "rgba(34,197,94,0.85)"),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    pin.position.copy(pinPos);
+    pin.scale.set(1.1, 1.1, 1);
+    earth.add(pin);
+    const pinRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.32, 0.42, 40),
+      new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    pinRing.position.copy(pinPos.clone().multiplyScalar(1.01));
+    pinRing.lookAt(pinPos.clone().multiplyScalar(2));
+    earth.add(pinRing);
+
 
     // Moon with real texture
     const moonMap = texLoader.load(
@@ -474,6 +531,14 @@ export default function ScrollJourney() {
     const panelR = new THREE.Mesh(panelGeo, panelMat);
     panelR.position.x = 0.55;
     satellite.add(panelL, panelR);
+    const satBlink = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowSpriteTexture("rgba(255,255,255,1)", "rgba(248,113,113,0.9)"),
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    satBlink.scale.set(0.7, 0.7, 1);
+    satBlink.position.y = 0.18;
+    satellite.add(satBlink);
+    satellite.scale.setScalar(1.5);
     scene.add(satellite);
 
     // Shooting stars
@@ -481,20 +546,21 @@ export default function ScrollJourney() {
     for (let i = 0; i < 7; i++) {
       const geo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(-2.4, 1.1, 0),
+        new THREE.Vector3(i === 0 ? -6.5 : -2.4, i === 0 ? 3 : 1.1, 0),
       ]);
       const line = new THREE.Line(
         geo,
         new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }),
       );
       line.position.set((Math.random() - 0.5) * 50, 8 + Math.random() * 14, -55);
-      meteors.push({ line, life: Math.random() * 5, speed: 14 + Math.random() * 10 });
+      meteors.push({ line, life: Math.random() * 5, speed: i === 0 ? 26 : 14 + Math.random() * 10 });
       scene.add(line);
     }
 
 
     // --- Other planets + sun + galaxy (creative space scene) ---
     const planets: { mesh: THREE.Mesh; spin: number; baseY: number; phase: number }[] = [];
+    const planetRims: { rim: THREE.Sprite; baseY: number; phase: number }[] = [];
     const addPlanet = (
       tex: THREE.Texture, radius: number, pos: [number, number, number], spin: number,
     ) => {
@@ -504,6 +570,14 @@ export default function ScrollJourney() {
       );
       m.position.set(...pos);
       scene.add(m);
+      const rim = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowSpriteTexture("rgba(147,197,253,0.35)", "rgba(59,130,246,0.12)"),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55,
+      }));
+      rim.position.set(pos[0], pos[1], pos[2] - radius * 0.7);
+      rim.scale.set(radius * 3.1, radius * 3.1, 1);
+      scene.add(rim);
+      planetRims.push({ rim, baseY: pos[1], phase: Math.random() * Math.PI * 2 });
       planets.push({ mesh: m, spin, baseY: pos[1], phase: Math.random() * Math.PI * 2 });
       return m;
     };
@@ -613,13 +687,13 @@ export default function ScrollJourney() {
       map: glowSpriteTexture("rgba(255,255,255,1)", "rgba(125,211,252,0.6)"),
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
-    cometHead.scale.set(2.6, 2.6, 1);
+    cometHead.scale.set(3.6, 3.6, 1);
     comet.add(cometHead);
     const tailPts: THREE.Vector3[] = [];
-    for (let i = 0; i < 40; i++) tailPts.push(new THREE.Vector3(-i * 0.28, i * 0.13, 0));
+    for (let i = 0; i < 70; i++) tailPts.push(new THREE.Vector3(-i * 0.34, i * 0.16, 0));
     const cometTail = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(tailPts),
-      new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 }),
+      new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.95 }),
     );
     comet.add(cometTail);
     comet.position.set(-34, 16, -70);
@@ -667,6 +741,9 @@ export default function ScrollJourney() {
     }
 
     scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+    const rimLight = new THREE.PointLight(0x60a5fa, 900, 220);
+    rimLight.position.set(38, 18, -30);
+    scene.add(rimLight);
     const sun = new THREE.DirectionalLight(0xffffff, 2.8);
     sun.position.set(6, 4, 30);
     scene.add(sun);
@@ -713,6 +790,15 @@ export default function ScrollJourney() {
     window.addEventListener("touchstart", onFirstInteract, { passive: true });
     window.addEventListener("keydown", onFirstInteract);
 
+    let mouseX = 0, mouseY = 0, parX = 0, parY = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const onMouse = (e: MouseEvent) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+    if (!reducedMotion && window.matchMedia("(pointer: fine)").matches) {
+      window.addEventListener("mousemove", onMouse, { passive: true });
+    }
     let target = 0;
     let current = 0;
     let lastScrollY = window.scrollY;
@@ -758,8 +844,10 @@ export default function ScrollJourney() {
       const reveal = ease(seg(p, 0.8, 1));
 
       camera.position.z = 26 - fly * 44 - enter * 15;
-      camera.position.x = 4.5 * fly * (1 - reveal * 0.4) + Math.sin(t * 0.22) * 0.35 * (1 - p);
-      camera.position.y = -1.5 * fly + reveal * 1.2 + Math.cos(t * 0.18) * 0.22 * (1 - p);
+      parX += (mouseX - parX) * 0.04;
+      parY += (mouseY - parY) * 0.04;
+      camera.position.x = 4.5 * fly * (1 - reveal * 0.4) + Math.sin(t * 0.22) * 0.35 * (1 - p) + parX * 1.6 * (1 - p);
+      camera.position.y = -1.5 * fly + reveal * 1.2 + Math.cos(t * 0.18) * 0.22 * (1 - p) - parY * 1.1 * (1 - p);
       camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
 
       const earthFade = 1 - seg(p, 0.68, 0.82);
@@ -823,6 +911,21 @@ export default function ScrollJourney() {
       (sunCore.material as THREE.SpriteMaterial).opacity = spaceFade;
       (sunHalo.material as THREE.SpriteMaterial).opacity = spaceFade;
       moon.visible = earthFade > 0.02;
+      const pulse = 1 + Math.sin(t * 3.2) * 0.45;
+      pin.scale.set(1.1 * pulse, 1.1 * pulse, 1);
+      (pin.material as THREE.SpriteMaterial).opacity = earthFade;
+      pinRing.scale.setScalar(1 + ((t * 0.7) % 1) * 1.6);
+      (pinRing.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - ((t * 0.7) % 1)) * earthFade;
+      (satBlink.material as THREE.SpriteMaterial).opacity = Math.sin(t * 5) > 0.55 ? 1 : 0.08;
+      planetRims.forEach((r) => {
+        r.rim.position.y = r.baseY + Math.sin(t * 0.35 + r.phase) * 0.55;
+        r.rim.visible = p < 0.68;
+        (r.rim.material as THREE.SpriteMaterial).opacity = 0.55 * spaceFade;
+      });
+      flareStars.forEach((fs, i) => {
+        (fs.material as THREE.SpriteMaterial).opacity = (0.55 + Math.sin(t * 1.9 + i * 2.2) * 0.4) * spaceFade;
+        fs.visible = p < 0.72;
+      });
       const satAngle = t * 0.35;
       satellite.position.set(
         earth.position.x + Math.cos(satAngle) * 8.4,
@@ -857,7 +960,9 @@ export default function ScrollJourney() {
       // star streak feel: stretch + fade as we enter
       stars.position.z = fly * 46;
       (stars.material as THREE.PointsMaterial).opacity = 0.95 * (1 - enter);
-      (stars.material as THREE.PointsMaterial).size = 0.22 + fly * 0.45;
+      (stars.material as THREE.PointsMaterial).size = 0.22 + fly * 0.45 + Math.min(velocity, 50) * 0.012;
+      nearStars.scale.y = 1 + Math.min(velocity, 50) * 0.03;
+      stars.scale.y = 1 + Math.min(velocity, 50) * 0.018;
 
       // clouds
       const cloudIn = seg(p, 0.62, 0.8);
@@ -874,6 +979,7 @@ export default function ScrollJourney() {
       const col = space.clone().lerp(atmo, enter).lerp(sky, reveal);
       scene.background = col;
 
+      if (!(soundRef.current.ctx && soundRef.current.gain)) velocity *= 0.92;
       // sound follows scroll velocity + phase
       const s = soundRef.current;
       if (s.ctx && s.gain && s.filter) {
@@ -891,6 +997,7 @@ export default function ScrollJourney() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("mousemove", onMouse);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointerdown", onFirstInteract);
       window.removeEventListener("wheel", onFirstInteract);

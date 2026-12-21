@@ -377,3 +377,6 @@ section[id]{scroll-margin-top:84px}
   .journey-intro-sub{font-size:16px}
   .journey-progress-rail{right:12px;height:130px}
 }
+/* Intro WhatsApp glow pulse + faster headline gradient flow */
+.journey-intro-cta .btn-primary{animation:ctaGlow 2.4s ease-in-out infinite}
+.journey-title{animation:shineMove 3.6s linear infinite,titleRise 1.4s cubic-bezier(.2,.8,.2,1) both}
