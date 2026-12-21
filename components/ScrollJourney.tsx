@@ -544,6 +544,10 @@ export default function ScrollJourney() {
       transparent: true, depthWrite: false, depthTest: false,
     }));
     pinLabel.position.copy(pinPos.clone().multiplyScalar(1.16)).y += 1.05;
+    // Label offset from the pin; shrunk with camera distance in animate()
+    // so the label stays next to the pin during the zoom-in instead of
+    // drifting off-screen.
+    const pinLabelOffset = pinLabel.position.clone().sub(pinPos);
     pinLabel.scale.set(3.6, 1.125, 1);
     pinLabel.renderOrder = 21;
     earth.add(pinLabel);
@@ -1015,17 +1019,28 @@ export default function ScrollJourney() {
       // turn it toward the limb so depthTest:false never shows it through Earth.
       const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.79) - 0.08) / 0.35);
       const pinAlpha = earthFade * Math.max(pinFacing, pinZoom);
-      const pulse = 1 + Math.sin(t * (3.2 + pinZoom * 2.4)) * (0.28 + pinZoom * 0.14);
-      const pinScale = 2.2 * pulse * (1 + pinZoom * 0.55);
+      // Keep the pin/label/ring at a roughly constant ON-SCREEN size: their
+      // world scale shrinks in proportion to camera distance (reference
+      // 55 units ≈ first viewport, where pin 2.2 / label 3.6 read well).
+      // Without this the fixed-size sprites balloon into a giant green
+      // target when the camera zooms right up to the pin (~2 units away).
+      // The (1 + pinZoom * k) factor lets them grow modestly on screen
+      // during the final approach for emphasis, still capped by distance.
+      const pinDist = camera.position.distanceTo(pinWorld);
+      const pinFit = Math.min(1, Math.max(0.025, pinDist / 55));
+      const pulse = 1 + Math.sin(t * (3.2 + pinZoom * 2.4)) * (0.22 + pinZoom * 0.1);
+      const pinScale = 2.2 * pulse * pinFit * (1 + pinZoom * 1.2);
       pin.scale.set(pinScale, pinScale, 1);
       (pin.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pin.visible = pinAlpha > 0.02;
       const ringPhase = (t * 0.7) % 1;
-      pinRing.scale.setScalar(1 + ringPhase * 2.6);
+      pinRing.scale.setScalar((1 + ringPhase * 2.6) * pinFit * (1 + pinZoom * 0.8));
       (pinRing.material as THREE.MeshBasicMaterial).opacity =
         0.95 * (1 - ringPhase) * pinAlpha;
       pinRing.visible = pinAlpha > 0.02;
-      pinLabel.scale.set(3.6 * (1 + pinZoom * 0.4), 1.125 * (1 + pinZoom * 0.4), 1);
+      const labelFit = pinFit * (1 + pinZoom * 0.8);
+      pinLabel.scale.set(3.6 * labelFit, 1.125 * labelFit, 1);
+      pinLabel.position.copy(pinPos).addScaledVector(pinLabelOffset, labelFit);
       (pinLabel.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pinLabel.visible = pinAlpha > 0.02;
       (satBlink.material as THREE.SpriteMaterial).opacity = Math.sin(t * 5) > 0.55 ? 1 : 0.08;
