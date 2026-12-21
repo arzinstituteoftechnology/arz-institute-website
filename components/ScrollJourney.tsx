@@ -261,6 +261,54 @@ function glowSpriteTexture(inner: string, outer: string): THREE.Texture {
   return new THREE.CanvasTexture(c);
 }
 
+/** Bright location-pin marker: green halo, green ring, solid white core. */
+function pinSpriteTexture(): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.18, "rgba(187,247,208,0.95)");
+  g.addColorStop(0.42, "rgba(34,197,94,0.75)");
+  g.addColorStop(1, "rgba(34,197,94,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+  // crisp green ring + white core so the pin reads even when Earth is small
+  ctx.strokeStyle = "rgba(74,222,128,1)";
+  ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.arc(128, 128, 52, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(128, 128, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#16a34a";
+  ctx.beginPath(); ctx.arc(128, 128, 15, 0, Math.PI * 2); ctx.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Small pill label sprite ("Zafarwal") shown above the Pakistan pin. */
+function labelSpriteTexture(text: string): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 160;
+  const ctx = c.getContext("2d")!;
+  const r = 62;
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 492, 140, r);
+  ctx.fillStyle = "rgba(4,32,18,0.88)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(74,222,128,0.95)";
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 68px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 256, 84);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -458,7 +506,12 @@ export default function ScrollJourney() {
     scene.add(earthGlow);
 
     // Pulsing location pin on Pakistan (~70E, 32N), child of Earth so it rotates with it.
-    // Earth local coords: rotation.y=-(90+lon) centres lon; local point for lon/lat:
+    // Position math (verified): Three.js SphereGeometry UVs map the equirectangular
+    // Blue Marble with u=(lon+180)/360, giving local point
+    //   x = r*cos(lat)*cos(lon), y = r*sin(lat), z = -r*cos(lat)*sin(lon)
+    // so this point sits exactly on the 70E/32N landmass (Pakistan). With the base
+    // earth.rotation.y = -2.79 rad (-160deg = -(90+70)deg) it transforms to
+    // x=0, z=+r*cos(lat) — front-centre facing the camera when Asia is centred.
     const pinLat = (32 * Math.PI) / 180;
     const pinLon = (70 * Math.PI) / 180;
     const pinPos = new THREE.Vector3(
@@ -467,19 +520,33 @@ export default function ScrollJourney() {
       -6.08 * Math.cos(pinLat) * Math.sin(pinLon),
     );
     const pin = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: glowSpriteTexture("rgba(255,255,255,1)", "rgba(34,197,94,0.85)"),
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      map: pinSpriteTexture(),
+      transparent: true, depthWrite: false, depthTest: false,
     }));
     pin.position.copy(pinPos);
-    pin.scale.set(1.1, 1.1, 1);
+    pin.scale.set(2.2, 2.2, 1);
+    pin.renderOrder = 20;
     earth.add(pin);
     const pinRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.32, 0.42, 40),
-      new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
+      new THREE.RingGeometry(0.55, 0.78, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x4ade80, transparent: true, opacity: 0.95,
+        side: THREE.DoubleSide, depthWrite: false, depthTest: false,
+      }),
     );
     pinRing.position.copy(pinPos.clone().multiplyScalar(1.01));
     pinRing.lookAt(pinPos.clone().multiplyScalar(2));
+    pinRing.renderOrder = 19;
     earth.add(pinRing);
+    // "Zafarwal" label above the pin (offset up + outward along the surface normal)
+    const pinLabel = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: labelSpriteTexture("📍 Zafarwal"),
+      transparent: true, depthWrite: false, depthTest: false,
+    }));
+    pinLabel.position.copy(pinPos.clone().multiplyScalar(1.16)).y += 1.05;
+    pinLabel.scale.set(3.6, 1.125, 1);
+    pinLabel.renderOrder = 21;
+    earth.add(pinLabel);
 
 
     // Moon with real texture
@@ -911,11 +978,21 @@ export default function ScrollJourney() {
       (sunCore.material as THREE.SpriteMaterial).opacity = spaceFade;
       (sunHalo.material as THREE.SpriteMaterial).opacity = spaceFade;
       moon.visible = earthFade > 0.02;
-      const pulse = 1 + Math.sin(t * 3.2) * 0.45;
-      pin.scale.set(1.1 * pulse, 1.1 * pulse, 1);
-      (pin.material as THREE.SpriteMaterial).opacity = earthFade;
-      pinRing.scale.setScalar(1 + ((t * 0.7) % 1) * 1.6);
-      (pinRing.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - ((t * 0.7) % 1)) * earthFade;
+      // Pin faces the camera at base rotation; fade it out as Earth spin/scroll
+      // turn it toward the limb so depthTest:false never shows it through Earth.
+      const pinFacing = clamp01((Math.cos(t * 0.02 + p * 0.9) - 0.08) / 0.35);
+      const pinAlpha = earthFade * pinFacing;
+      const pulse = 1 + Math.sin(t * 3.2) * 0.28;
+      pin.scale.set(2.2 * pulse, 2.2 * pulse, 1);
+      (pin.material as THREE.SpriteMaterial).opacity = pinAlpha;
+      pin.visible = pinAlpha > 0.02;
+      const ringPhase = (t * 0.7) % 1;
+      pinRing.scale.setScalar(1 + ringPhase * 2.6);
+      (pinRing.material as THREE.MeshBasicMaterial).opacity =
+        0.95 * (1 - ringPhase) * pinAlpha;
+      pinRing.visible = pinAlpha > 0.02;
+      (pinLabel.material as THREE.SpriteMaterial).opacity = pinAlpha;
+      pinLabel.visible = pinAlpha > 0.02;
       (satBlink.material as THREE.SpriteMaterial).opacity = Math.sin(t * 5) > 0.55 ? 1 : 0.08;
       planetRims.forEach((r) => {
         r.rim.position.y = r.baseY + Math.sin(t * 0.35 + r.phase) * 0.55;
