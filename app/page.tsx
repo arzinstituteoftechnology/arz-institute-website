@@ -411,7 +411,7 @@ export default function Home() {
           </div>
         </div>
         <div className="container footer-bottom">
-          <p>© {new Date().getFullYear()} ARZ Institute of Technology, Zafarwal. All rights reserved.</p>
+          <p>{`© ${new Date().getFullYear()} ARZ Institute of Technology, Zafarwal. All rights reserved.`}</p>
           <p className="footer-legal">
             <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a>
           </p>

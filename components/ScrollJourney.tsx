@@ -942,7 +942,7 @@ export default function ScrollJourney() {
           aria-label={soundOn ? "Sound band karein" : "Sound chalayein"}
           title={soundOn ? "Sound: ON" : "Sound: OFF"}
         >
-          {soundOn ? "🔊" : "🔇"}
+          {soundOn ? "🔊 Sound ON" : "🔇 Sound OFF"}
         </button>
         <div className="journey-progress" aria-hidden="true">
           <div style={{ width: `${Math.round(progress * 100)}%` }} />

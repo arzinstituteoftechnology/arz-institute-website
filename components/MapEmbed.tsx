@@ -17,6 +17,7 @@ export default function MapEmbed() {
       ) : (
         <button type="button" className="map-facade" onClick={() => setLoaded(true)}>
           <span className="map-pin" aria-hidden="true">📍</span>
+          <span className="map-coords">32.343086, 74.894666 · Zafarwal, District Narowal</span>
           <strong>ARZ Institute of Technology</strong>
           <span>Purana Chawinda Road, near Eliya Gym, Zafarwal</span>
           <span className="map-load">Map dekhein →</span>

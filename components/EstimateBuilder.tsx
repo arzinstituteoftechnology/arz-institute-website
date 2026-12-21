@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Opt = { id: string; label: string; desc: string; price: number; monthly?: boolean };
 type Service = {
@@ -10,6 +10,7 @@ type Service = {
   desc: string;
   base: number;
   monthly?: boolean;
+  fromLabel?: string;
   options: Opt[];
 };
 
@@ -138,7 +139,7 @@ const SERVICES: Service[] = [
     ],
   },
   {
-    id: "ads", icon: "🎯", title: "Ads Making", desc: "Facebook / Instagram / Google ads", base: 15000,
+    id: "ads", icon: "🎯", title: "Ads Making", desc: "Facebook / Instagram / Google ads", base: 0, fromLabel: "Rs 5,000 se shuru",
     options: [
       { id: "single-ad", label: "Single ad creative", desc: "Ek ad design + copy", price: 5000 },
       { id: "ad-package", label: "Ad package (10 ads)", desc: "10 ad creatives ka package", price: 40000 },
@@ -172,6 +173,16 @@ export default function EstimateBuilder() {
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [timeline, setTimeline] = useState("normal");
+  const boxRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    const el = boxRef.current; if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top < 70 || top > window.innerHeight * 0.5) {
+      window.scrollTo({ top: window.scrollY + top - 84, behavior: "smooth" });
+    }
+  }, [step]);
 
   const service = SERVICES.find((s) => s.id === serviceId) ?? null;
 
@@ -210,7 +221,7 @@ export default function EstimateBuilder() {
   const waLink = "https://wa.me/923085366339?text=" + encodeURIComponent(waText);
 
   return (
-    <div className="estimate-box">
+    <div className="estimate-box" ref={boxRef}>
       <div className="estimate-steps">
         {["Service select karein", "Options select karein", "Estimate"].map((label, i) => (
           <div key={label} className={"estimate-step" + (step === i ? " active" : step > i ? " done" : "")}>
@@ -234,10 +245,7 @@ export default function EstimateBuilder() {
               <span className="estimate-icon">{s.icon}</span>
               <strong>{s.title}</strong>
               <small>{s.desc}</small>
-              <em>
-                {fmt(s.base)}
-                {s.monthly ? " / month" : ""} se shuru
-              </em>
+              <em>{s.fromLabel ?? `${fmt(s.base)}${s.monthly ? " / month" : ""} se shuru`}</em>
             </button>
           ))}
         </div>
@@ -247,6 +255,11 @@ export default function EstimateBuilder() {
         <>
           <p className="estimate-q">
             {service.icon} <strong>{service.title}</strong> — jo features chahiye, select karein:
+          </p>
+          <p className="estimate-base-note">
+            {service.base > 0
+              ? `Base price ${fmt(service.base)}${service.monthly ? " / month" : ""} shamil hai — neeche wale options us ke upar extra hain.`
+              : "Har option ki price mukammal hai — koi hidden base charge nahi."}
           </p>
           <div className="estimate-grid">
             {service.options.map((o) => (
@@ -258,7 +271,7 @@ export default function EstimateBuilder() {
                 <strong>{picked.has(o.id) ? "✓ " : ""}{o.label}</strong>
                 <small>{o.desc}</small>
                 <em>
-                  + {fmt(o.price)}
+                  {service.base > 0 ? "+ " : ""}{fmt(o.price)}
                   {o.monthly ? " / month" : ""}
                 </em>
               </button>
@@ -287,6 +300,15 @@ export default function EstimateBuilder() {
             {picked.size > 0 &&
               " + " + service.options.filter((o) => picked.has(o.id)).map((o) => o.label).join(", ")}
           </p>
+          <ul className="estimate-breakdown">
+            {service.base > 0 && (
+              <li><span>Base price</span><strong>{fmt(service.base)}{service.monthly ? " / month" : ""}</strong></li>
+            )}
+            {service.options.filter((o) => picked.has(o.id)).map((o) => (
+              <li key={o.id}><span>{o.label}</span><strong>{fmt(o.price)}{o.monthly ? " / month" : ""}</strong></li>
+            ))}
+            {timeline === "fast" && <li><span>Fast delivery</span><strong>shamil</strong></li>}
+          </ul>
           {totals.oneTime > 0 && (
             <div className="estimate-price">
               <span>Estimated price</span>
