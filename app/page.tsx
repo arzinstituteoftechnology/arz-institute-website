@@ -78,6 +78,8 @@ const services = [
 
 const work = [
   {
+    icon: "🛍️",
+    grad: "linear-gradient(135deg,#0b66ff,#38bdf8)",
     tag: "E-commerce Marketplace",
     title: "RumaMall",
     text: "A global multi-vendor marketplace: 20 country storefronts, 23,000+ products, seller stores, wholesale system, wallets, referrals and a full admin panel.",
@@ -85,6 +87,8 @@ const work = [
     linkText: "rumamall.com →",
   },
   {
+    icon: "🐔",
+    grad: "linear-gradient(135deg,#16a34a,#84cc16)",
     tag: "Custom Software / ERP",
     title: "ZubairFarm — MeatFlow",
     text: "Poultry & meat business ERP: purchases, supplies, daily closing, stock, receivables, payables and profit reports — hisaab kitab, fully digital.",
@@ -92,11 +96,43 @@ const work = [
     linkText: "zubairfarm.com →",
   },
   {
+    icon: "🍽️",
+    grad: "linear-gradient(135deg,#f59e0b,#ef4444)",
     tag: "POS Software",
     title: "Zam Zam POS",
     text: "Restaurant point-of-sale: dine-in, takeaway and delivery orders, live cart, discounts, tax, thermal receipts and kitchen tickets.",
     link: "",
     linkText: "Desktop + web versions",
+  },
+  {
+    icon: "🌿",
+    grad: "linear-gradient(135deg,#059669,#2dd4bf)",
+    tag: "Clinic Website + Shop",
+    title: "Raheela Homeopathic Clinic",
+    text: "3D clinic website with doctor appointment booking, medicine shop with cart and cash on delivery, welcome voice and a full admin backend.",
+    link: "https://raheela-clinic-website.vercel.app",
+    linkText: "raheela-clinic-website.vercel.app →",
+  },
+];
+
+const testimonials = [
+  {
+    name: "Local Shop Owner",
+    place: "Zafarwal",
+    stars: 5,
+    text: "Meri shop ki website aur Google Maps listing banayi — ab customers Google se seedha call karte hain. Kaam waqt par aur saaf suthra mila.",
+  },
+  {
+    name: "Poultry Business Owner",
+    place: "Narowal",
+    stars: 5,
+    text: "Rozana ka hisaab kitab software mein aa gaya hai — purchase, supply, profit sab ek jagah. Pehle register par ghanton lagte thay.",
+  },
+  {
+    name: "Restaurant Owner",
+    place: "Shakargarh",
+    stars: 5,
+    text: "POS system se order aur bill bohat asaan ho gaya. Support bhi foran milti hai, raat ko bhi jawab aa jata hai.",
   },
 ];
 
@@ -161,6 +197,9 @@ export default function Home() {
           <div className="work-grid">
             {work.map((w) => (
               <article className="work-card" key={w.title}>
+                <div className="work-visual" style={{ background: w.grad }} aria-hidden="true">
+                  <span>{w.icon}</span>
+                </div>
                 <p className="work-tag">{w.tag}</p>
                 <h3>{w.title}</h3>
                 <p>{w.text}</p>
@@ -202,7 +241,7 @@ export default function Home() {
               <span>Open, every day</span>
             </div>
             <div className="stat">
-              <strong>7</strong>
+              <strong>13</strong>
               <span>Core services</span>
             </div>
             <div className="stat">
@@ -213,6 +252,45 @@ export default function Home() {
               <strong>2</strong>
               <span>Cities served locally — Zafarwal &amp; Narowal</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-soft" id="reviews">
+        <div className="container">
+          <p className="eyebrow center">Client Reviews</p>
+          <h2 className="section-title">What local businesses say</h2>
+          <p className="section-sub">
+            Real work for real businesses in Zafarwal, Narowal and nearby areas.
+          </p>
+          <div className="reviews-grid">
+            {testimonials.map((t) => (
+              <article className="review-card" key={t.name}>
+                <p className="review-stars" aria-label={t.stars + " star rating"}>
+                  {"★".repeat(t.stars)}
+                </p>
+                <p className="review-text">“{t.text}”</p>
+                <p className="review-name">{t.name}</p>
+                <p className="review-place">{t.place}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="team">
+        <div className="container">
+          <p className="eyebrow center">Our Team</p>
+          <h2 className="section-title">Meet the founder</h2>
+          <div className="team-card">
+            <div className="team-avatar" aria-hidden="true">ZA</div>
+            <h3>Zeeshan Ahmad</h3>
+            <p className="team-role">Founder, ARZ Institute of Technology</p>
+            <p>
+              Based in Zafarwal, Zeeshan builds websites, custom software and
+              mobile apps for local and online businesses — and deals with
+              every client personally, from first call to final delivery.
+            </p>
           </div>
         </div>
       </section>
@@ -293,10 +371,19 @@ export default function Home() {
               </li>
               <li>Open 24 hours</li>
             </ul>
+            <p className="footer-head" style={{ marginTop: 18 }}>Follow Us</p>
+            <ul className="social-links">
+              <li><a href="#" aria-label="ARZ Institute on Facebook">Facebook</a></li>
+              <li><a href="#" aria-label="ARZ Institute on Instagram">Instagram</a></li>
+              <li><a href="#" aria-label="ARZ Institute on LinkedIn">LinkedIn</a></li>
+            </ul>
           </div>
         </div>
         <div className="container footer-bottom">
           <p>© {new Date().getFullYear()} ARZ Institute of Technology, Zafarwal. All rights reserved.</p>
+          <p className="footer-legal">
+            <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a>
+          </p>
         </div>
       </footer>
 

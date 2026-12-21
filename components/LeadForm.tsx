@@ -43,7 +43,7 @@ export default function LeadForm() {
       (entries) => {
         if (entries[0].isIntersecting && !spokenRef.current) {
           spokenRef.current = true;
-          playVoice(FORM_AUDIO);
+          if (localStorage.getItem("arz-sound") === "on") playVoice(FORM_AUDIO);
           io.disconnect();
         }
       },
@@ -120,6 +120,7 @@ export default function LeadForm() {
           placeholder="e.g. Meri garments shop hai, online store banana hai…"
         />
       </label>
+      <p className="form-privacy">🔒 Your details stay private. We usually reply within a few hours.</p>
       <button className="btn btn-primary btn-lg" type="submit" disabled={status === "sending"}>
         {status === "sending" ? "Sending…" : "Send Message"}
       </button>

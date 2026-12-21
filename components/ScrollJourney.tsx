@@ -165,8 +165,8 @@ export default function ScrollJourney() {
   const sectionRef = useRef<HTMLElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
-  const [soundOn, setSoundOn] = useState(true);
-  const soundRef = useRef({ on: true, ctx: null as AudioContext | null, gain: null as GainNode | null, filter: null as BiquadFilterNode | null });
+  const [soundOn, setSoundOn] = useState(false);
+  const soundRef = useRef({ on: false, ctx: null as AudioContext | null, gain: null as GainNode | null, filter: null as BiquadFilterNode | null });
 
   const welcomedRef = useRef(false);
 
@@ -185,6 +185,7 @@ export default function ScrollJourney() {
 
   useEffect(() => {
     soundRef.current.on = soundOn;
+    try { localStorage.setItem("arz-sound", soundOn ? "on" : "off"); } catch {}
     if (!soundOn && soundRef.current.gain && soundRef.current.ctx) {
       soundRef.current.gain.gain.setTargetAtTime(0, soundRef.current.ctx.currentTime, 0.1);
     }
@@ -739,7 +740,7 @@ export default function ScrollJourney() {
     <section ref={sectionRef} className="journey" id="home" aria-label="ARZ Institute of Technology">
       <div className="journey-sticky">
         <div ref={mountRef} className="journey-canvas" aria-hidden="true" />
-        <div className="journey-flash" style={{ opacity: flash * 0.45 }} aria-hidden="true" />
+        <div className="journey-flash" style={{ opacity: flash * 0.22 }} aria-hidden="true" />
 
         <div className="journey-overlay" style={{ opacity: introOpacity, pointerEvents: introOpacity > 0.5 ? "auto" : "none" }}>
           <p className="eyebrow light">ARZ Institute of Technology — Zafarwal · Narowal</p>
