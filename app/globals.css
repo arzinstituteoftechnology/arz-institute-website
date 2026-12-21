@@ -363,3 +363,17 @@ section[id]{scroll-margin-top:84px}
 .map-facade .map-coords{font-size:13px;background:rgba(255,255,255,.8);padding:3px 12px;border-radius:999px}
 .map-facade .map-load{background:#0b66ff;color:#fff;padding:10px 22px;border-radius:999px;box-shadow:0 10px 24px rgba(11,102,255,.35)}
 .map-facade:hover .map-load{background:#0952cc}
+
+/* Hero space recommendations: intro CTA, vertical progress, headline glow */
+.journey-intro-sub{font-size:19px;font-weight:600;color:#e0f2fe;text-shadow:0 2px 18px rgba(0,0,0,.75);margin:0 0 22px;letter-spacing:.2px}
+.journey-intro-cta{margin-bottom:30px}
+.journey-intro .btn-glass{background:rgba(2,20,48,.55);border-color:rgba(255,255,255,.75);color:#fff}
+.journey-title{filter:drop-shadow(0 0 22px rgba(56,189,248,.45)) drop-shadow(0 4px 34px rgba(0,0,0,.65))}
+.journey-progress-rail{position:absolute;right:22px;top:50%;transform:translateY(-50%);width:4px;height:180px;border-radius:999px;background:rgba(255,255,255,.18);z-index:5;transition:opacity .4s ease;pointer-events:none}
+.journey-progress-fill{position:absolute;left:0;top:0;width:100%;border-radius:999px;background:linear-gradient(180deg,var(--ice),var(--blue));transition:height .1s linear}
+.journey-progress-dot{position:absolute;left:50%;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);transform:translate(-50%,-50%);transition:background .3s ease,box-shadow .3s ease}
+.journey-progress-dot.on{background:#7dd3fc;box-shadow:0 0 10px rgba(56,189,248,.9)}
+@media(max-width:720px){
+  .journey-intro-sub{font-size:16px}
+  .journey-progress-rail{right:12px;height:130px}
+}

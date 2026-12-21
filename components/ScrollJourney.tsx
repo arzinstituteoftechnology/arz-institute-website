@@ -94,6 +94,44 @@ function makeCloudTexture(): THREE.Texture {
 }
 
 
+
+function makeNebulaTexture(): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  // soft blobs kept well inside the canvas so nothing clips at the edges
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const dist = Math.pow(Math.random(), 1.6) * 130;
+    const x = 256 + Math.cos(a) * dist;
+    const y = 256 + Math.sin(a) * dist * 0.75;
+    const r = 40 + Math.random() * 90;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(255,255,255,0.55)");
+    g.addColorStop(0.55, "rgba(255,255,255,0.22)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // radial alpha mask: guarantees alpha reaches 0 before any canvas edge,
+  // so the sprite never shows a visible rectangle
+  ctx.globalCompositeOperation = "destination-in";
+  const mask = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
+  mask.addColorStop(0, "rgba(0,0,0,1)");
+  mask.addColorStop(0.55, "rgba(0,0,0,0.85)");
+  mask.addColorStop(0.85, "rgba(0,0,0,0.25)");
+  mask.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = mask;
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.globalCompositeOperation = "source-over";
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function bandTexture(colors: string[], spot = false): THREE.Texture {
   const c = document.createElement("canvas");
   c.width = 1024; c.height = 512;
@@ -396,11 +434,11 @@ export default function ScrollJourney() {
       new THREE.SphereGeometry(1.15, 48, 32),
       new THREE.MeshStandardMaterial({ map: moonMap, roughness: 1 }),
     );
-    moon.position.set(-13, 5.5, -42);
+    moon.position.set(-7.5, 12, -48);
     scene.add(moon);
 
     // Nebula clouds (soft colored sprites far away)
-    const nebulaTex = makeCloudTexture();
+    const nebulaTex = makeNebulaTexture();
     const nebulaColors = [0x6d28d9, 0x0d9488, 0x7c3aed, 0x0891b2, 0xa21caf, 0x155e75];
     const nebulas: THREE.Sprite[] = [];
     for (let i = 0; i < 14; i++) {
@@ -477,7 +515,7 @@ export default function ScrollJourney() {
     // Saturn with rings (right)
     const saturn = addPlanet(
       bandTexture(["#f6ecc9", "#ecd9a8", "#fbf3da", "#e2cc96"]),
-      2.4, [22, 8, -60], 0.04,
+      2.4, [27, 9.5, -68], 0.04,
     );
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(3.0, 5.7, 96),
@@ -725,7 +763,10 @@ export default function ScrollJourney() {
       camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
 
       const earthFade = 1 - seg(p, 0.68, 0.82);
-      earth.rotation.y = -1.9 + t * 0.02 + p * 1.6;
+      // Blue Marble: rotation.y = -(90 + longitude)deg centres that longitude.
+      // -2.79 rad = -160deg centres ~70E (Pakistan/Asia); gentle scroll turn
+      // keeps Asia in view through the approach instead of swinging to Americas.
+      earth.rotation.y = -2.79 + t * 0.02 + p * 0.9;
       moon.rotation.y = t * 0.01;
       const spaceFade = 1 - seg(p, 0.58, 0.8);
       planets.forEach((pl) => {
@@ -744,7 +785,7 @@ export default function ScrollJourney() {
         (neb.material as THREE.SpriteMaterial).opacity =
           (0.10 + Math.sin(t * 0.4 + i) * 0.035) * spaceFade;
       });
-      moon.position.y = 5.5 + Math.sin(t * 0.28) * 0.4;
+      moon.position.y = 12 + Math.sin(t * 0.28) * 0.4;
       ring.visible = p < 0.68;
       ringBand.visible = p < 0.68;
       ring.position.copy(saturn.position);
@@ -888,6 +929,20 @@ export default function ScrollJourney() {
             <br />
             begins here
           </h1>
+          <p className="journey-intro-sub">Websites • Software • Apps — Zafarwal &amp; Narowal</p>
+          <div className="hero-cta journey-intro-cta">
+            <a
+              className="btn btn-primary btn-lg"
+              href="https://wa.me/923085366339?text=Assalam-o-Alaikum!%20Mujhe%20website%2Fsoftware%20banwana%20hai."
+              target="_blank"
+              rel="noopener"
+            >
+              Chat on WhatsApp
+            </a>
+            <a className="btn btn-glass btn-lg" href="#services">
+              See Our Services
+            </a>
+          </div>
           <p className="journey-scroll-hint">
             Scroll to explore <span className="journey-arrow">↓</span>
           </p>
@@ -946,6 +1001,20 @@ export default function ScrollJourney() {
         </button>
         <div className="journey-progress" aria-hidden="true">
           <div style={{ width: `${Math.round(progress * 100)}%` }} />
+        </div>
+        <div
+          className="journey-progress-rail"
+          style={{ opacity: progress > 0.97 ? 0 : 1 }}
+          aria-hidden="true"
+        >
+          <div className="journey-progress-fill" style={{ height: `${Math.round(progress * 100)}%` }} />
+          {[0, 0.33, 0.66, 1].map((d) => (
+            <span
+              key={d}
+              className={"journey-progress-dot" + (progress >= d - 0.01 ? " on" : "")}
+              style={{ top: `${d * 100}%` }}
+            />
+          ))}
         </div>
       </div>
     </section>
