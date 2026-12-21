@@ -698,7 +698,10 @@ export default function ScrollJourney() {
         new THREE.BufferGeometry().setFromPoints(pts),
         new THREE.LineBasicMaterial({ color: col as number, transparent: true, opacity: op as number }),
       );
-      path.position.set(0, 1, -72);
+      // Centred on Earth (not scene origin) so the ellipses read as
+      // circles around Earth; per-frame code keeps the centre exactly
+      // behind Earth along the camera ray at every scroll phase.
+      path.position.copy(earth.position);
       path.rotation.z = -0.06;
       scene.add(path);
       orbitPaths.push(path);
@@ -965,11 +968,20 @@ export default function ScrollJourney() {
       ringBand.visible = p < 0.68;
       ring.position.copy(saturn.position);
       ringBand.position.copy(saturn.position);
+      // Keep every Earth orbit visual centred exactly on Earth at all
+      // phases: the small rings sit at earth.position, and the big faint
+      // ellipses sit on the camera->Earth ray behind Earth, so their
+      // projected centre coincides with Earth on screen (previously they
+      // were centred on the scene origin, making Earth look off-centre
+      // inside its circles).
+      const rayToEarth = earth.position.clone().sub(camera.position).normalize();
       orbitPaths.forEach((path) => {
+        path.position.copy(earth.position).addScaledVector(rayToEarth, 38);
         path.visible = p < 0.68;
         (path.material as THREE.LineBasicMaterial).opacity =
           (path === orbitPaths[0] ? 0.13 : path === orbitPaths[1] ? 0.10 : 0.09) * spaceFade;
       });
+      earthGlow.position.set(earth.position.x, earth.position.y, earth.position.z - 1.5);
       (earthGlow.material as THREE.SpriteMaterial).opacity = 0.8 * earthFade;
       earthGlow.visible = earthFade > 0.02;
       nearStars.position.z = fly * 30;
@@ -987,6 +999,7 @@ export default function ScrollJourney() {
         d.mesh.visible = earthFade > 0.05;
       });
       orbitRings.forEach((r) => {
+        r.position.copy(earth.position);
         r.visible = earthFade > 0.05;
         (r.material as THREE.LineBasicMaterial).opacity = 0.28 * earthFade;
       });
@@ -1026,10 +1039,14 @@ export default function ScrollJourney() {
         fs.visible = p < 0.72;
       });
       const satAngle = t * 0.35;
+      // Proper elliptical orbit in one tilted plane centred on Earth
+      // (same param form as the orbit rings/dots). Previously y oscillated
+      // at a different frequency, so the path was not a centred ellipse.
+      const satTilt = 0.31;
       satellite.position.set(
         earth.position.x + Math.cos(satAngle) * 8.4,
-        earth.position.y + Math.sin(satAngle * 1.3) * 2.6,
-        earth.position.z + Math.sin(satAngle) * 8.4,
+        earth.position.y + Math.sin(satAngle) * 8.4 * Math.sin(satTilt),
+        earth.position.z + Math.sin(satAngle) * 8.4 * Math.cos(satTilt),
       );
       satellite.rotation.y = -satAngle;
       satellite.visible = earthFade > 0.05 && p < 0.62;
