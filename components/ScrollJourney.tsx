@@ -505,15 +505,15 @@ export default function ScrollJourney() {
     earthGlow.scale.set(16.5, 16.5, 1);
     scene.add(earthGlow);
 
-    // Pulsing location pin on Pakistan (~70E, 32N), child of Earth so it rotates with it.
+    // Pulsing location pin on Pakistan (Zafarwal 74.89E, 32.34N), child of Earth so it rotates with it.
     // Position math (verified): Three.js SphereGeometry UVs map the equirectangular
     // Blue Marble with u=(lon+180)/360, giving local point
     //   x = r*cos(lat)*cos(lon), y = r*sin(lat), z = -r*cos(lat)*sin(lon)
     // so this point sits exactly on the 70E/32N landmass (Pakistan). With the base
-    // earth.rotation.y = -2.79 rad (-160deg = -(90+70)deg) it transforms to
+    // earth.rotation.y = -2.878 rad (-164.89deg = -(90+74.89)deg) it transforms to
     // x=0, z=+r*cos(lat) — front-centre facing the camera when Asia is centred.
-    const pinLat = (32 * Math.PI) / 180;
-    const pinLon = (70 * Math.PI) / 180;
+    const pinLat = (32.34 * Math.PI) / 180;
+    const pinLon = (74.89 * Math.PI) / 180;
     const pinPos = new THREE.Vector3(
       6.08 * Math.cos(pinLat) * Math.cos(pinLon),
       6.08 * Math.sin(pinLat),
@@ -524,7 +524,7 @@ export default function ScrollJourney() {
       transparent: true, depthWrite: false, depthTest: false,
     }));
     pin.position.copy(pinPos);
-    pin.scale.set(2.2, 2.2, 1);
+    pin.scale.set(1.4, 1.4, 1);
     pin.renderOrder = 20;
     earth.add(pin);
     const pinRing = new THREE.Mesh(
@@ -538,17 +538,26 @@ export default function ScrollJourney() {
     pinRing.lookAt(pinPos.clone().multiplyScalar(2));
     pinRing.renderOrder = 19;
     earth.add(pinRing);
+    // Surface shadow disc so pin looks attached to ground (3D fit)
+    const pinShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.32, 32),
+      new THREE.MeshBasicMaterial({ color: 0x052e16, transparent: true, opacity: 0.45, depthWrite: false }),
+    );
+    pinShadow.position.copy(pinPos.clone().multiplyScalar(1.005));
+    pinShadow.lookAt(pinPos.clone().multiplyScalar(2));
+    pinShadow.renderOrder = 18;
+    earth.add(pinShadow);
     // "Zafarwal" label above the pin (offset up + outward along the surface normal)
     const pinLabel = new THREE.Sprite(new THREE.SpriteMaterial({
       map: labelSpriteTexture("📍 Zafarwal"),
       transparent: true, depthWrite: false, depthTest: false,
     }));
-    pinLabel.position.copy(pinPos.clone().multiplyScalar(1.16)).y += 1.05;
+    pinLabel.position.copy(pinPos.clone().multiplyScalar(1.08)).y += 0.62;
     // Label offset from the pin; shrunk with camera distance in animate()
     // so the label stays next to the pin during the zoom-in instead of
     // drifting off-screen.
     const pinLabelOffset = pinLabel.position.clone().sub(pinPos);
-    pinLabel.scale.set(3.6, 1.125, 1);
+    pinLabel.scale.set(2.2, 0.69, 1);
     pinLabel.renderOrder = 21;
     earth.add(pinLabel);
 
@@ -921,12 +930,12 @@ export default function ScrollJourney() {
       // swings to exact centre, tilt so 32N centres, then zoom into the pin.
       const pinZoom = ease(seg(p, 0.48, 0.67));
       // Blue Marble: rotation.y = -(90 + longitude)deg centres that longitude.
-      // -2.79 rad = -160deg centres ~70E (Pakistan/Asia); gentle scroll turn
+      // -2.878 rad = -164.89deg centres 74.89E (Pakistan/Asia); gentle scroll turn
       // keeps Asia in view through the approach instead of swinging to Americas.
       // Blend along the shortest angular path to the exact pin-centring angle
       // so a long idle spin never unwinds in a dizzy reverse spin.
-      const freeSpinY = -2.79 + t * 0.02 + p * 0.9;
-      const pinDeltaY = Math.atan2(Math.sin(-2.79 - freeSpinY), Math.cos(-2.79 - freeSpinY));
+      const freeSpinY = -2.878 + t * 0.02 + p * 0.9;
+      const pinDeltaY = Math.atan2(Math.sin(-2.878 - freeSpinY), Math.cos(-2.878 - freeSpinY));
       earth.rotation.y = freeSpinY + pinDeltaY * pinZoom;
       // Tilt the globe so the pin latitude (32N) moves to screen centre:
       // full centring is rotation.x = 32deg; use most of it, camera aim
@@ -1017,11 +1026,11 @@ export default function ScrollJourney() {
       moon.visible = earthFade > 0.02;
       // Pin faces the camera at base rotation; fade it out as Earth spin/scroll
       // turn it toward the limb so depthTest:false never shows it through Earth.
-      const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.79) - 0.08) / 0.35);
+      const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.878) - 0.08) / 0.35);
       const pinAlpha = earthFade * Math.max(pinFacing, pinZoom);
       // Keep the pin/label/ring at a roughly constant ON-SCREEN size: their
       // world scale shrinks in proportion to camera distance (reference
-      // 55 units ≈ first viewport, where pin 2.2 / label 3.6 read well).
+      // 55 units ≈ first viewport, where pin 1.4 / label 2.2 read well).
       // Without this the fixed-size sprites balloon into a giant green
       // target when the camera zooms right up to the pin (~2 units away).
       // The (1 + pinZoom * k) factor lets them grow modestly on screen
@@ -1029,17 +1038,19 @@ export default function ScrollJourney() {
       const pinDist = camera.position.distanceTo(pinWorld);
       const pinFit = Math.min(1, Math.max(0.025, pinDist / 55));
       const pulse = 1 + Math.sin(t * (3.2 + pinZoom * 2.4)) * (0.22 + pinZoom * 0.1);
-      const pinScale = 2.2 * pulse * pinFit * (1 + pinZoom * 1.2);
+      const pinScale = 1.4 * pulse * pinFit * (1 + pinZoom * 0.6);
       pin.scale.set(pinScale, pinScale, 1);
       (pin.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pin.visible = pinAlpha > 0.02;
       const ringPhase = (t * 0.7) % 1;
-      pinRing.scale.setScalar((1 + ringPhase * 2.6) * pinFit * (1 + pinZoom * 0.8));
+      pinRing.scale.setScalar((1 + ringPhase * 2.6) * pinFit * (1 + pinZoom * 0.4));
       (pinRing.material as THREE.MeshBasicMaterial).opacity =
         0.95 * (1 - ringPhase) * pinAlpha;
       pinRing.visible = pinAlpha > 0.02;
-      const labelFit = pinFit * (1 + pinZoom * 0.8);
-      pinLabel.scale.set(3.6 * labelFit, 1.125 * labelFit, 1);
+      (pinShadow.material as THREE.MeshBasicMaterial).opacity = 0.45 * pinAlpha;
+      pinShadow.visible = pinAlpha > 0.02;
+      const labelFit = pinFit * (1 + pinZoom * 0.4);
+      pinLabel.scale.set(2.2 * labelFit, 0.69 * labelFit, 1);
       pinLabel.position.copy(pinPos).addScaledVector(pinLabelOffset, labelFit);
       (pinLabel.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pinLabel.visible = pinAlpha > 0.02;
