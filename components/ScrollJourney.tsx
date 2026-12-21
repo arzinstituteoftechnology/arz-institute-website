@@ -288,24 +288,24 @@ function pinSpriteTexture(): THREE.Texture {
 /** Small pill label sprite ("Zafarwal") shown above the Pakistan pin. */
 function labelSpriteTexture(text: string): THREE.Texture {
   const c = document.createElement("canvas");
-  c.width = 512; c.height = 160;
+  c.width = 1024; c.height = 320;
   const ctx = c.getContext("2d")!;
-  const r = 62;
+  const r = 124;
   ctx.beginPath();
-  ctx.roundRect(10, 10, 492, 140, r);
+  ctx.roundRect(20, 20, 984, 280, r);
   ctx.fillStyle = "rgba(4,32,18,0.88)";
   ctx.fill();
   ctx.strokeStyle = "rgba(74,222,128,0.95)";
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 12;
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "700 68px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  ctx.font = "700 136px system-ui, -apple-system, 'Segoe UI', sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, 256, 84);
+  ctx.fillText(text, 512, 168);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }
 
@@ -552,12 +552,12 @@ export default function ScrollJourney() {
       map: labelSpriteTexture("📍 Zafarwal"),
       transparent: true, depthWrite: false, depthTest: false,
     }));
-    pinLabel.position.copy(pinPos.clone().multiplyScalar(1.08)).y += 0.62;
+    pinLabel.position.copy(pinPos.clone().multiplyScalar(1.08)).y += 1.0;
     // Label offset from the pin; shrunk with camera distance in animate()
     // so the label stays next to the pin during the zoom-in instead of
     // drifting off-screen.
     const pinLabelOffset = pinLabel.position.clone().sub(pinPos);
-    pinLabel.scale.set(2.2, 0.69, 1);
+    pinLabel.scale.set(4.0, 1.25, 1);
     pinLabel.renderOrder = 21;
     earth.add(pinLabel);
 
@@ -1114,7 +1114,7 @@ export default function ScrollJourney() {
       const pinAlpha = earthFade * Math.max(pinFacing, pinZoom) * pinExit;
       // Keep the pin/label/ring at a roughly constant ON-SCREEN size: their
       // world scale shrinks in proportion to camera distance (reference
-      // 55 units ≈ first viewport, where pin 1.4 / label 2.2 read well).
+      // 55 units ≈ first viewport, where pin 1.55 / label 4.0 read well).
       // Without this the fixed-size sprites balloon into a giant green
       // target when the camera zooms in toward the pin (~12 units away).
       // The (1 + pinZoom * k) factor lets them grow modestly on screen
@@ -1122,7 +1122,7 @@ export default function ScrollJourney() {
       const pinDist = camera.position.distanceTo(pinWorld);
       const pinFit = Math.min(1, Math.max(0.025, pinDist / 55));
       const pulse = 1 + Math.sin(t * (3.2 + pinZoom * 2.4)) * (0.22 + pinZoom * 0.1);
-      const pinScale = 1.4 * pulse * pinFit * (1 + pinZoom * 0.6);
+      const pinScale = 1.55 * pulse * pinFit * (1 + pinZoom * 0.85);
       pin.scale.set(pinScale, pinScale, 1);
       (pin.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pin.visible = pinAlpha > 0.02;
@@ -1133,8 +1133,8 @@ export default function ScrollJourney() {
       pinRing.visible = pinAlpha > 0.02;
       (pinShadow.material as THREE.MeshBasicMaterial).opacity = 0.45 * pinAlpha;
       pinShadow.visible = pinAlpha > 0.02;
-      const labelFit = pinFit * (1 + pinZoom * 0.4);
-      pinLabel.scale.set(2.2 * labelFit, 0.69 * labelFit, 1);
+      const labelFit = pinFit * (1 + pinZoom * 0.55);
+      pinLabel.scale.set(4.0 * labelFit, 1.25 * labelFit, 1);
       pinLabel.position.copy(pinPos).addScaledVector(pinLabelOffset, labelFit);
       (pinLabel.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pinLabel.visible = pinAlpha > 0.02;
@@ -1256,7 +1256,7 @@ export default function ScrollJourney() {
   }, []);
 
   const introOpacity = 1 - seg(progress, 0.08, 0.3);
-  const midOpacity = seg(progress, 0.7, 0.78) * (1 - seg(progress, 0.82, 0.9));
+  const midOpacity = seg(progress, 0.73, 0.8) * (1 - seg(progress, 0.84, 0.91));
   const heroOpacity = seg(progress, 0.86, 0.99);
   const flash = seg(progress, 0.82, 0.92) * (1 - seg(progress, 0.92, 1));
 

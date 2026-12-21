@@ -277,6 +277,7 @@ section[id]{scroll-margin-top:84px}
 .journey-flash{z-index:1;background:linear-gradient(180deg,rgba(186,230,253,.9),rgba(255,255,255,.85))}
 .journey-overlay{z-index:3}
 .journey-title,.journey-hero-title{position:relative;z-index:4;text-shadow:0 3px 34px rgba(0,0,0,.65),0 0 60px rgba(2,6,23,.55)}
+.journey-mid{justify-content:flex-end;padding-bottom:16vh}
 .journey-mid-text{color:#082f49;background:rgba(255,255,255,.82);text-shadow:none;box-shadow:0 10px 34px rgba(2,32,71,.25)}
 .footer-bottom{padding-bottom:96px}
 .footer-legal{margin-top:8px}
