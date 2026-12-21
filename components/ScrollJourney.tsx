@@ -1008,19 +1008,29 @@ export default function ScrollJourney() {
       const freeSpinY = -2.878 + t * 0.02 + p * 0.9;
       const pinDeltaY = Math.atan2(Math.sin(-2.878 - freeSpinY), Math.cos(-2.878 - freeSpinY));
       earth.rotation.y = freeSpinY + pinDeltaY * pinZoom;
-      // Tilt the globe so the pin latitude (32N) moves to screen centre:
-      // full centring is rotation.x = 32deg; use most of it, camera aim
-      // covers the rest so the axis tilt stays believable.
-      earth.rotation.x = 0.44 * pinZoom;
+      // Tilt the globe so the pin latitude (32N) moves toward screen centre:
+      // full centring is rotation.x = 32deg; use about half of it plus a
+      // slightly raised camera (below) so the view stays frontal/top-down
+      // and the pin reads as sitting ON the surface, not on the horizon.
+      earth.rotation.x = 0.3 * pinZoom;
       earth.updateMatrixWorld();
       const pinWorld = new THREE.Vector3();
       pin.getWorldPosition(pinWorld);
 
-      camera.position.z = 26 - fly * 44 - enter * 15 - pinZoom * 4.2;
+      // Final zoom stops well short of the surface: at pinZoom=1 (p~0.67)
+      // camera z~-15.7, ~12.4 units from the pin and ~18.4 from Earth's
+      // centre, so the whole globe (~63% of screen height) stays readable
+      // with the Pakistan outline + pin centred. Previously z reached
+      // ~-33 (inside the globe), filling the screen with surface and
+      // leaving the depthTest:false pin/label floating above the horizon.
+      // Even at p=1 z=-20, still ~8 units in front of the pin surface.
+      camera.position.z = 26 - fly * 36 - enter * 6 - pinZoom * 4;
       parX += (mouseX - parX) * 0.04;
       parY += (mouseY - parY) * 0.04;
       camera.position.x = 4.5 * fly * (1 - reveal * 0.4) + Math.sin(t * 0.22) * 0.35 * (1 - p) + parX * 1.6 * (1 - p) * (1 - pinZoom);
-      camera.position.y = -1.5 * fly + reveal * 1.2 + Math.cos(t * 0.18) * 0.22 * (1 - p) - parY * 1.1 * (1 - p) * (1 - pinZoom);
+      // Raise the camera during the pin zoom for a slightly top-down
+      // angle onto the pin, so it sits on the surface below the label.
+      camera.position.y = -1.5 * fly + reveal * 1.2 + pinZoom * 2.4 * (1 - reveal) + Math.cos(t * 0.18) * 0.22 * (1 - p) - parY * 1.1 * (1 - p) * (1 - pinZoom);
       // Aim drifts from Earth centre onto the pin itself as we zoom in,
       // then back out to the reveal framing.
       const aimX = earth.position.x * (1 - reveal) + (pinWorld.x - earth.position.x) * pinZoom * (1 - reveal);
@@ -1098,12 +1108,15 @@ export default function ScrollJourney() {
       // Pin faces the camera at base rotation; fade it out as Earth spin/scroll
       // turn it toward the limb so depthTest:false never shows it through Earth.
       const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.878) - 0.08) / 0.35);
-      const pinAlpha = earthFade * Math.max(pinFacing, pinZoom);
+      // Fade pin/label/outline out as the clouds arrive, before the
+      // "Entering your world…" text appears, so they never overlap it.
+      const pinExit = 1 - seg(p, 0.665, 0.72);
+      const pinAlpha = earthFade * Math.max(pinFacing, pinZoom) * pinExit;
       // Keep the pin/label/ring at a roughly constant ON-SCREEN size: their
       // world scale shrinks in proportion to camera distance (reference
       // 55 units ≈ first viewport, where pin 1.4 / label 2.2 read well).
       // Without this the fixed-size sprites balloon into a giant green
-      // target when the camera zooms right up to the pin (~2 units away).
+      // target when the camera zooms in toward the pin (~12 units away).
       // The (1 + pinZoom * k) factor lets them grow modestly on screen
       // during the final approach for emphasis, still capped by distance.
       const pinDist = camera.position.distanceTo(pinWorld);
@@ -1243,7 +1256,7 @@ export default function ScrollJourney() {
   }, []);
 
   const introOpacity = 1 - seg(progress, 0.08, 0.3);
-  const midOpacity = seg(progress, 0.68, 0.76) * (1 - seg(progress, 0.82, 0.9));
+  const midOpacity = seg(progress, 0.7, 0.78) * (1 - seg(progress, 0.82, 0.9));
   const heroOpacity = seg(progress, 0.86, 0.99);
   const flash = seg(progress, 0.82, 0.92) * (1 - seg(progress, 0.92, 1));
 
