@@ -165,7 +165,7 @@ export default function ScrollJourney() {
   const sectionRef = useRef<HTMLElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const soundRef = useRef({ on: false, ctx: null as AudioContext | null, gain: null as GainNode | null, filter: null as BiquadFilterNode | null });
 
   const welcomedRef = useRef(false);
