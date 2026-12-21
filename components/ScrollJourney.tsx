@@ -910,18 +910,38 @@ export default function ScrollJourney() {
       // Phase 3 (.72-1): clouds part, sky brightens, reveal
       const reveal = ease(seg(p, 0.8, 1));
 
-      camera.position.z = 26 - fly * 44 - enter * 15;
-      parX += (mouseX - parX) * 0.04;
-      parY += (mouseY - parY) * 0.04;
-      camera.position.x = 4.5 * fly * (1 - reveal * 0.4) + Math.sin(t * 0.22) * 0.35 * (1 - p) + parX * 1.6 * (1 - p);
-      camera.position.y = -1.5 * fly + reveal * 1.2 + Math.cos(t * 0.18) * 0.22 * (1 - p) - parY * 1.1 * (1 - p);
-      camera.lookAt(earth.position.x * (1 - reveal), earth.position.y, earth.position.z);
-
-      const earthFade = 1 - seg(p, 0.68, 0.82);
+      // Final approach (before clouds): rotate Earth so the Pakistan pin
+      // swings to exact centre, tilt so 32N centres, then zoom into the pin.
+      const pinZoom = ease(seg(p, 0.48, 0.67));
       // Blue Marble: rotation.y = -(90 + longitude)deg centres that longitude.
       // -2.79 rad = -160deg centres ~70E (Pakistan/Asia); gentle scroll turn
       // keeps Asia in view through the approach instead of swinging to Americas.
-      earth.rotation.y = -2.79 + t * 0.02 + p * 0.9;
+      // Blend along the shortest angular path to the exact pin-centring angle
+      // so a long idle spin never unwinds in a dizzy reverse spin.
+      const freeSpinY = -2.79 + t * 0.02 + p * 0.9;
+      const pinDeltaY = Math.atan2(Math.sin(-2.79 - freeSpinY), Math.cos(-2.79 - freeSpinY));
+      earth.rotation.y = freeSpinY + pinDeltaY * pinZoom;
+      // Tilt the globe so the pin latitude (32N) moves to screen centre:
+      // full centring is rotation.x = 32deg; use most of it, camera aim
+      // covers the rest so the axis tilt stays believable.
+      earth.rotation.x = 0.44 * pinZoom;
+      earth.updateMatrixWorld();
+      const pinWorld = new THREE.Vector3();
+      pin.getWorldPosition(pinWorld);
+
+      camera.position.z = 26 - fly * 44 - enter * 15 - pinZoom * 4.2;
+      parX += (mouseX - parX) * 0.04;
+      parY += (mouseY - parY) * 0.04;
+      camera.position.x = 4.5 * fly * (1 - reveal * 0.4) + Math.sin(t * 0.22) * 0.35 * (1 - p) + parX * 1.6 * (1 - p) * (1 - pinZoom);
+      camera.position.y = -1.5 * fly + reveal * 1.2 + Math.cos(t * 0.18) * 0.22 * (1 - p) - parY * 1.1 * (1 - p) * (1 - pinZoom);
+      // Aim drifts from Earth centre onto the pin itself as we zoom in,
+      // then back out to the reveal framing.
+      const aimX = earth.position.x * (1 - reveal) + (pinWorld.x - earth.position.x) * pinZoom * (1 - reveal);
+      const aimY = earth.position.y + (pinWorld.y - earth.position.y) * pinZoom * (1 - reveal);
+      const aimZ = earth.position.z + (pinWorld.z - earth.position.z) * pinZoom * (1 - reveal);
+      camera.lookAt(aimX, aimY, aimZ);
+
+      const earthFade = 1 - seg(p, 0.72, 0.86);
       moon.rotation.y = t * 0.01;
       const spaceFade = 1 - seg(p, 0.58, 0.8);
       planets.forEach((pl) => {
@@ -980,10 +1000,11 @@ export default function ScrollJourney() {
       moon.visible = earthFade > 0.02;
       // Pin faces the camera at base rotation; fade it out as Earth spin/scroll
       // turn it toward the limb so depthTest:false never shows it through Earth.
-      const pinFacing = clamp01((Math.cos(t * 0.02 + p * 0.9) - 0.08) / 0.35);
-      const pinAlpha = earthFade * pinFacing;
-      const pulse = 1 + Math.sin(t * 3.2) * 0.28;
-      pin.scale.set(2.2 * pulse, 2.2 * pulse, 1);
+      const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.79) - 0.08) / 0.35);
+      const pinAlpha = earthFade * Math.max(pinFacing, pinZoom);
+      const pulse = 1 + Math.sin(t * (3.2 + pinZoom * 2.4)) * (0.28 + pinZoom * 0.14);
+      const pinScale = 2.2 * pulse * (1 + pinZoom * 0.55);
+      pin.scale.set(pinScale, pinScale, 1);
       (pin.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pin.visible = pinAlpha > 0.02;
       const ringPhase = (t * 0.7) % 1;
@@ -991,6 +1012,7 @@ export default function ScrollJourney() {
       (pinRing.material as THREE.MeshBasicMaterial).opacity =
         0.95 * (1 - ringPhase) * pinAlpha;
       pinRing.visible = pinAlpha > 0.02;
+      pinLabel.scale.set(3.6 * (1 + pinZoom * 0.4), 1.125 * (1 + pinZoom * 0.4), 1);
       (pinLabel.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pinLabel.visible = pinAlpha > 0.02;
       (satBlink.material as THREE.SpriteMaterial).opacity = Math.sin(t * 5) > 0.55 ? 1 : 0.08;
@@ -1028,10 +1050,11 @@ export default function ScrollJourney() {
       });
       (earth.material as THREE.MeshPhongMaterial).transparent = earthFade < 1;
       (earth.material as THREE.MeshPhongMaterial).opacity = earthFade;
-      earthClouds.rotation.y = earth.rotation.y + t * 0.006;
-      const cloudFade = 1 - seg(p, 0.6, 0.72);
+      earthClouds.rotation.y = earth.rotation.y + t * 0.006 * (1 - pinZoom);
+      earthClouds.rotation.x = earth.rotation.x;
+      const cloudFade = 1 - seg(p, 0.64, 0.76);
       (earthClouds.material as THREE.MeshPhongMaterial).opacity = 0.4 * cloudFade;
-      earthClouds.visible = cloudFade > 0.02 && p < 0.72;
+      earthClouds.visible = cloudFade > 0.02 && p < 0.76;
       earth.visible = earthFade > 0.02;
 
       // star streak feel: stretch + fade as we enter
@@ -1042,7 +1065,7 @@ export default function ScrollJourney() {
       stars.scale.y = 1 + Math.min(velocity, 50) * 0.018;
 
       // clouds
-      const cloudIn = seg(p, 0.62, 0.8);
+      const cloudIn = seg(p, 0.66, 0.82);
       clouds.forEach((s, i) => {
         const mat = s.material as THREE.SpriteMaterial;
         mat.opacity = cloudIn * (0.30 + (i % 5) * 0.06) * (1 - reveal * 0.92);
@@ -1096,7 +1119,7 @@ export default function ScrollJourney() {
   }, []);
 
   const introOpacity = 1 - seg(progress, 0.08, 0.3);
-  const midOpacity = seg(progress, 0.6, 0.7) * (1 - seg(progress, 0.78, 0.88));
+  const midOpacity = seg(progress, 0.68, 0.76) * (1 - seg(progress, 0.82, 0.9));
   const heroOpacity = seg(progress, 0.86, 0.99);
   const flash = seg(progress, 0.82, 0.92) * (1 - seg(progress, 0.92, 1));
 
