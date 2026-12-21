@@ -333,3 +333,9 @@ section[id]{scroll-margin-top:84px}
 .not-found{text-align:center}
 .not-found-code{font-size:96px;font-weight:800;line-height:1;background:linear-gradient(110deg,var(--blue),var(--ice),#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
 .not-found-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* Founder photo neon 360 ring */
+.founder-photo-wrap{position:relative;width:128px;height:128px;margin:0 auto 20px}
+.founder-photo-wrap::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from var(--neon-angle),#0b66ff,#38bdf8,#a855f7,#ec4899,#f59e0b,#22c55e,#0b66ff);animation:neonSpin 3s linear infinite;filter:blur(1px)}
+.founder-photo-wrap::after{content:'';position:absolute;inset:-14px;border-radius:50%;background:conic-gradient(from var(--neon-angle),transparent,#38bdf8,transparent,#ec4899,transparent);animation:neonSpin 5s linear infinite reverse;opacity:.55;filter:blur(10px)}
+.founder-photo{position:relative;z-index:1;width:128px;height:128px;margin:0;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 10px 30px rgba(11,102,255,.35)}

@@ -4,6 +4,7 @@ import EstimateBuilder from "@/components/EstimateBuilder";
 import ScrollReveal from "@/components/ScrollReveal";
 import Nav from "@/components/Nav";
 import MapEmbed from "@/components/MapEmbed";
+import FounderCard from "@/components/FounderCard";
 
 const WA =
   "https://wa.me/923085366339?text=" +
@@ -310,16 +311,7 @@ export default function Home() {
         <div className="container">
           <p className="eyebrow center">Our Team</p>
           <h2 className="section-title">Meet the founder</h2>
-          <div className="team-card">
-            <div className="team-avatar" aria-hidden="true">ZA</div>
-            <h3>Zeeshan Ahmad</h3>
-            <p className="team-role">Founder, ARZ Institute of Technology</p>
-            <p>
-              Based in Zafarwal, Zeeshan builds websites, custom software and
-              mobile apps for local and online businesses — and deals with
-              every client personally, from first call to final delivery.
-            </p>
-          </div>
+          <FounderCard />
         </div>
       </section>
 

@@ -49,3 +49,17 @@ export async function ensureLeadsTable(): Promise<void> {
   `);
   tableReady = true;
 }
+
+let settingsReady = false;
+
+export async function ensureSettingsTable(): Promise<void> {
+  if (settingsReady) return;
+  await getPool().query(`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      \`key\` VARCHAR(80) PRIMARY KEY,
+      value MEDIUMTEXT NULL,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  settingsReady = true;
+}
