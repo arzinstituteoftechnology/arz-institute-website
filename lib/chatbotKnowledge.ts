@@ -750,11 +750,26 @@ export function processChat(rawInput: string, ctx: ChatContext): ChatReply {
 
   /* ----- estimate flow stages ----- */
   if (ctx.stage === "options" && service) {
-    if (t.includes("estimate bana") || t.includes("estimate dekha") || t === "estimate") {
+    if (
+      t.includes("estimate bana") || t.includes("estimate dekha") ||
+      t === "estimate" || t.includes("price bata") || t.includes("total bata")
+    ) {
       return timelinePrompt(service, ctx);
     }
     if (t.includes("basic")) {
       return timelinePrompt(service, { ...ctx, picked: [] });
+    }
+    // Client answered the timeline question early, or said "bas / nahi /
+    // itna hi" — move forward instead of re-asking the options forever.
+    if (t.includes("jaldi") || t.includes("fast") || t.includes("urgent")) {
+      return finishEstimate(service, { ...ctx, timeline: "fast" });
+    }
+    if (
+      t.includes("normal") || t === "nahi" || t === "bas" ||
+      t.includes("itna hi") || t.includes("koi nahi") || t.includes("aur nahi") ||
+      t === "done" || t === "ok" || t === "theek hai" || t === "theek ha"
+    ) {
+      return timelinePrompt(service, ctx);
     }
     // numbers like "1, 3" or "1 aur 3"
     const numbers = input.match(/\d+/g)?.map(Number) ?? [];

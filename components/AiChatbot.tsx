@@ -8,6 +8,7 @@ import {
   processChat,
   type ChatContext,
 } from "@/lib/chatbotKnowledge";
+import { planSpeech } from "@/lib/chatbotVoice";
 
 interface Message {
   from: "bot" | "user";
@@ -30,55 +31,6 @@ interface SpeechRecognitionLike {
 interface SpeechRecognitionEventLike {
   resultIndex: number;
   results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
-}
-
-const FEMALE_HINTS = [
-  "zira", "aria", "jenny", "neera", "heera", "kalpana", "veena", "lekha",
-  "female", "woman", "samantha", "karen", "moira", "fiona", "serena",
-  "google हिन्दी", "google urdu", "microsoft uzma", "uzma", "asifa",
-];
-const MALE_HINTS = ["david", "daniel", "alex", "fred", "male", "ravi", "hemant", "asif"];
-
-/** Pick the most natural-sounding female voice the device offers. */
-function pickVoice(langPref: "ur" | "en"): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return null;
-  const score = (v: SpeechSynthesisVoice) => {
-    const name = v.name.toLowerCase();
-    const lang = v.lang.toLowerCase();
-    let s = 0;
-    if (langPref === "ur") {
-      if (lang.startsWith("ur")) s += 60;
-      else if (lang.startsWith("hi")) s += 50;
-      else if (lang === "en-in") s += 35;
-      else if (lang.startsWith("en")) s += 15;
-    } else {
-      if (lang === "en-in") s += 45;
-      else if (lang.startsWith("en")) s += 40;
-      else if (lang.startsWith("ur") || lang.startsWith("hi")) s += 20;
-    }
-    if (FEMALE_HINTS.some((h) => name.includes(h))) s += 40;
-    if (MALE_HINTS.some((h) => name.includes(h))) s -= 50;
-    if (name.includes("natural") || name.includes("neural")) s += 25;
-    if (name.includes("google")) s += 12;
-    if (name.includes("microsoft")) s += 8;
-    if (v.localService) s += 2;
-    return s;
-  };
-  return [...voices].sort((a, b) => score(b) - score(a))[0] ?? null;
-}
-
-/** Make bot text sound natural when spoken (no emoji/bullets/Rs reading). */
-function speakable(text: string): string {
-  return text
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
-    .replace(/•/g, ". ")
-    .replace(/\bRs\s?/g, "rupees ")
-    .replace(/≈/g, "takreeban ")
-    .replace(/\n+/g, ". ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 export default function AiChatbot() {
@@ -113,33 +65,50 @@ export default function AiChatbot() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, typing, open]);
 
+  const speechTokenRef = useRef(0);
+  const stopSpeaking = useCallback(() => {
+    speechTokenRef.current += 1;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
+
   const speak = useCallback(
     (text: string) => {
       if (!voiceOn || !("speechSynthesis" in window)) return;
       try {
-        window.speechSynthesis.cancel();
-        const clean = speakable(text);
-        if (!clean) return;
-        // Speak sentence by sentence — sounds far less robotic than one block.
-        const sentences = clean.match(/[^.!?]+[.!?]+/g) ?? [clean];
-        const voice = pickVoice(lang === "ur-PK" ? "ur" : "en");
-        for (const sentence of sentences.slice(0, 12)) {
-          const u = new SpeechSynthesisUtterance(sentence.trim());
-          if (voice) {
-            u.voice = voice;
-            u.lang = voice.lang;
-          } else {
-            u.lang = lang === "ur-PK" ? "ur-PK" : "en-US";
-          }
-          u.rate = 0.96;
-          u.pitch = 1.05;
+        stopSpeaking();
+        const token = speechTokenRef.current;
+        // Best natural female voice + text in the script/phonetics that
+        // voice pronounces well (see lib/chatbotVoice.ts).
+        const plan = planSpeech(text, lang === "ur-PK" ? "ur" : "en");
+        if (!plan) return;
+        // Speak chunk by chunk with real pauses — one long block is what
+        // made her sound robotic. Slight pitch/rate variation per chunk
+        // keeps the lehja human instead of flat.
+        const speakChunk = (i: number) => {
+          if (token !== speechTokenRef.current || i >= plan.chunks.length) return;
+          const chunk = plan.chunks[i];
+          const u = new SpeechSynthesisUtterance(chunk.text);
+          if (plan.voice) u.voice = plan.voice;
+          u.lang = plan.lang;
+          u.rate = /[؟?]$/.test(chunk.text) ? 0.9 : 0.92;
+          u.pitch = 1.05 + (i % 2 === 0 ? 0.01 : -0.01);
+          u.volume = 1;
+          u.onend = () => {
+            if (token !== speechTokenRef.current) return;
+            window.setTimeout(() => speakChunk(i + 1), chunk.pauseAfterMs);
+          };
+          u.onerror = () => {
+            if (token !== speechTokenRef.current) return;
+            window.setTimeout(() => speakChunk(i + 1), 60);
+          };
           window.speechSynthesis.speak(u);
-        }
+        };
+        speakChunk(0);
       } catch {
         /* voice is best-effort; text reply always shows */
       }
     },
-    [voiceOn, lang],
+    [voiceOn, lang, stopSpeaking],
   );
 
   const botSay = useCallback(
@@ -216,7 +185,7 @@ export default function AiChatbot() {
       return;
     }
     try {
-      window.speechSynthesis?.cancel();
+      stopSpeaking();
       const rec = new Ctor();
       rec.lang = lang;
       rec.interimResults = true;
@@ -248,7 +217,7 @@ export default function AiChatbot() {
     } catch {
       setListening(false);
     }
-  }, [listening, lang, send, botSay]);
+  }, [listening, lang, send, botSay, stopSpeaking]);
 
   const openChat = () => {
     setOpen(true);
@@ -262,7 +231,7 @@ export default function AiChatbot() {
 
   const closeChat = () => {
     setOpen(false);
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     recognitionRef.current?.stop();
     setListening(false);
   };
@@ -299,7 +268,7 @@ export default function AiChatbot() {
         <button
           className="chat-icon-btn"
           onClick={() => {
-            if (voiceOn) window.speechSynthesis?.cancel();
+            if (voiceOn) stopSpeaking();
             setVoiceOn(!voiceOn);
           }}
           aria-label={voiceOn ? "Voice jawab band karein" : "Voice jawab on karein"}
