@@ -832,11 +832,11 @@ export default function ScrollJourney() {
       });
       const s = new THREE.Sprite(mat);
       const angle = Math.random() * Math.PI * 2;
-      const radius = 2.5 + Math.random() * 13;
+      const radius = 1 + Math.random() * 9;
       s.position.set(
-        Math.cos(angle) * radius,
-        Math.sin(angle) * radius * 0.7,
-        -6 - Math.random() * 46,
+        4.5 + Math.cos(angle) * radius,
+        -1.5 + Math.sin(angle) * radius * 0.7,
+        -25.5 - Math.random() * 10,
       );
       const scale = 7 + Math.random() * 15;
       s.scale.set(scale, scale * 0.62, 1);
@@ -941,16 +941,21 @@ export default function ScrollJourney() {
         setProgress(p);
       }
 
-      // Phase 1 (0-.45): fly toward Earth
-      const fly = ease(seg(p, 0, 0.58));
-      // Phase 2 (.45-.75): enter atmosphere, clouds rush
-      const enter = ease(seg(p, 0.58, 0.84));
-      // Phase 3 (.72-1): clouds part, sky brightens, reveal
-      const reveal = ease(seg(p, 0.8, 1));
+      // Phase 1 (0-.52): fly toward Earth (dark space throughout)
+      const fly = ease(seg(p, 0, 0.52));
+      // Phase 2 (.66-.84): deep dive INSIDE the map — camera pushes past
+      // the pin until Earth's surface fills the whole screen. Background
+      // stays dark space for this entire phase.
+      const dive = ease(seg(p, 0.66, 0.84));
+      // Phase 3 (.80-.94): only once inside (surface filling the screen)
+      // do the clouds wash over and the sky lighten.
+      const enter = ease(seg(p, 0.8, 0.94));
+      // Phase 4 (.90-1): clouds part, sky brightens, hero reveal
+      const reveal = ease(seg(p, 0.9, 1));
 
       // Final approach (before clouds): rotate Earth so the Pakistan pin
       // swings to exact centre, tilt so 32N centres, then zoom into the pin.
-      const pinZoom = ease(seg(p, 0.48, 0.67));
+      const pinZoom = ease(seg(p, 0.42, 0.58));
       // Blue Marble: rotation.y = -(90 + longitude)deg centres that longitude.
       // -2.866 rad = -164.2deg centres 74.2E (Pakistan pin, nudged inside outline); gentle scroll turn
       // keeps Asia in view through the approach instead of swinging to Americas.
@@ -968,14 +973,15 @@ export default function ScrollJourney() {
       const pinWorld = new THREE.Vector3();
       pin.getWorldPosition(pinWorld);
 
-      // Final zoom stops well short of the surface: at pinZoom=1 (p~0.67)
-      // camera z~-15.7, ~12.4 units from the pin and ~18.4 from Earth's
-      // centre, so the whole globe (~63% of screen height) stays readable
-      // with the Pakistan outline + pin centred. Previously z reached
-      // ~-33 (inside the globe), filling the screen with surface and
-      // leaving the depthTest:false pin/label floating above the horizon.
-      // Even at p=1 z=-20, still ~8 units in front of the pin surface.
-      camera.position.z = 26 - fly * 36 - enter * 6 - pinZoom * 4;
+      // Pin zoom stops well short of the surface (camera z~-14, whole
+      // globe readable, pin centred) and HOLDS there in dark space until
+      // p~0.66. Then the dive pushes z to ~-25: ~9 units from Earth's
+      // centre, so the surface overfills the screen (inside the map)
+      // while still ~3.5 units in front of the pin surface point.
+      // Clouds/sky (enter) only start at p=0.80, by which time the
+      // surface already fills the frame — no light sky behind a small
+      // whole Earth.
+      camera.position.z = 26 - fly * 36 - pinZoom * 4 - dive * 11 - reveal * 1;
       parX += (mouseX - parX) * 0.04;
       parY += (mouseY - parY) * 0.04;
       camera.position.x = 4.5 * fly * (1 - reveal * 0.4) + Math.sin(t * 0.22) * 0.35 * (1 - p) + parX * 1.6 * (1 - p) * (1 - pinZoom);
@@ -989,17 +995,17 @@ export default function ScrollJourney() {
       const aimZ = earth.position.z + (pinWorld.z - earth.position.z) * pinZoom * (1 - reveal);
       camera.lookAt(aimX, aimY, aimZ);
 
-      const earthFade = 1 - seg(p, 0.72, 0.86);
+      const earthFade = 1 - seg(p, 0.86, 0.96);
       moon.rotation.y = t * 0.01;
-      const spaceFade = 1 - seg(p, 0.58, 0.8);
+      const spaceFade = 1 - seg(p, 0.62, 0.8);
       planets.forEach((pl) => {
         pl.mesh.rotation.y = t * pl.spin;
         pl.mesh.position.y = pl.baseY + Math.sin(t * 0.35 + pl.phase) * 0.55;
-        pl.mesh.visible = p < 0.68;
+        pl.mesh.visible = p < 0.8;
       });
       // ambient life: twinkling stars, drifting nebula, slow galaxy/belt
       (stars.material as THREE.PointsMaterial).opacity =
-        (0.78 + Math.sin(t * 1.7) * 0.17) * (1 - enter);
+        (0.78 + Math.sin(t * 1.7) * 0.17) * spaceFade;
       stars.rotation.y = t * 0.0045;
       stars.rotation.x = Math.sin(t * 0.05) * 0.012;
       nebulas.forEach((neb, i) => {
@@ -1009,8 +1015,8 @@ export default function ScrollJourney() {
           (0.10 + Math.sin(t * 0.4 + i) * 0.035) * spaceFade;
       });
       moon.position.y = 12 + Math.sin(t * 0.28) * 0.4;
-      ring.visible = p < 0.68;
-      ringBand.visible = p < 0.68;
+      ring.visible = p < 0.8;
+      ringBand.visible = p < 0.8;
       ring.position.copy(saturn.position);
       ringBand.position.copy(saturn.position);
       // Keep every Earth orbit visual centred exactly on Earth at all
@@ -1022,7 +1028,7 @@ export default function ScrollJourney() {
       const rayToEarth = earth.position.clone().sub(camera.position).normalize();
       orbitPaths.forEach((path) => {
         path.position.copy(earth.position).addScaledVector(rayToEarth, 38);
-        path.visible = p < 0.68;
+        path.visible = p < 0.8;
         (path.material as THREE.LineBasicMaterial).opacity =
           (path === orbitPaths[0] ? 0.13 : path === orbitPaths[1] ? 0.10 : 0.09) * spaceFade;
       });
@@ -1036,7 +1042,7 @@ export default function ScrollJourney() {
       nearStars.position.z = fly * 30;
       nearStars.rotation.y = t * 0.007;
       (nearStars.material as THREE.PointsMaterial).opacity =
-        (0.75 + Math.sin(t * 2.3) * 0.2) * (1 - enter);
+        (0.75 + Math.sin(t * 2.3) * 0.2) * spaceFade;
       belt.rotation.y = t * 0.012;
       orbitDots.forEach((d) => {
         const a = t * d.speed + d.phase;
@@ -1045,12 +1051,12 @@ export default function ScrollJourney() {
           earth.position.y + Math.sin(a) * d.radius * Math.sin(d.tilt),
           earth.position.z + Math.sin(a) * d.radius * Math.cos(d.tilt),
         );
-        d.mesh.visible = earthFade > 0.05;
+        d.mesh.visible = earthFade > 0.05 && dive < 0.9;
       });
       orbitRings.forEach((r) => {
         r.position.copy(earth.position);
         r.visible = earthFade > 0.05;
-        (r.material as THREE.LineBasicMaterial).opacity = 0.28 * earthFade;
+        (r.material as THREE.LineBasicMaterial).opacity = 0.28 * earthFade * (1 - dive);
       });
       const cometCycle = (t % 16) / 16;
       comet.position.x = -36 + cometCycle * 78;
@@ -1065,7 +1071,7 @@ export default function ScrollJourney() {
       const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.866) - 0.08) / 0.35);
       // Fade pin/label out as the clouds arrive, before the
       // "Entering your world…" text appears, so they never overlap it.
-      const pinExit = 1 - seg(p, 0.665, 0.72);
+      const pinExit = 1 - seg(p, 0.7, 0.77);
       const pinAlpha = earthFade * Math.max(pinFacing, pinZoom) * pinExit;
       // Keep the pin/label/ring at a roughly constant ON-SCREEN size: their
       // world scale shrinks in proportion to camera distance (reference
@@ -1097,12 +1103,12 @@ export default function ScrollJourney() {
       (satBlink.material as THREE.SpriteMaterial).opacity = Math.sin(t * 5) > 0.55 ? 1 : 0.08;
       planetRims.forEach((r) => {
         r.rim.position.y = r.baseY + Math.sin(t * 0.35 + r.phase) * 0.55;
-        r.rim.visible = p < 0.68;
+        r.rim.visible = p < 0.8;
         (r.rim.material as THREE.SpriteMaterial).opacity = 0.55 * spaceFade;
       });
       flareStars.forEach((fs, i) => {
         (fs.material as THREE.SpriteMaterial).opacity = (0.55 + Math.sin(t * 1.9 + i * 2.2) * 0.4) * spaceFade;
-        fs.visible = p < 0.72;
+        fs.visible = p < 0.82;
       });
       const satAngle = t * 0.35;
       // Proper elliptical orbit in one tilted plane centred on Earth
@@ -1135,23 +1141,23 @@ export default function ScrollJourney() {
       (earth.material as THREE.MeshPhongMaterial).opacity = earthFade;
       earthClouds.rotation.y = earth.rotation.y + t * 0.006 * (1 - pinZoom);
       earthClouds.rotation.x = earth.rotation.x;
-      const cloudFade = 1 - seg(p, 0.64, 0.76);
+      const cloudFade = 1 - seg(p, 0.8, 0.9);
       (earthClouds.material as THREE.MeshPhongMaterial).opacity = 0.4 * cloudFade;
-      earthClouds.visible = cloudFade > 0.02 && p < 0.76;
+      earthClouds.visible = cloudFade > 0.02 && p < 0.9;
       earth.visible = earthFade > 0.02;
 
       // star streak feel: stretch + fade as we enter
       stars.position.z = fly * 46;
-      (stars.material as THREE.PointsMaterial).opacity = 0.95 * (1 - enter);
+      (stars.material as THREE.PointsMaterial).opacity = 0.95 * spaceFade;
       (stars.material as THREE.PointsMaterial).size = 0.22 + fly * 0.45 + Math.min(velocity, 50) * 0.012;
       nearStars.scale.y = 1 + Math.min(velocity, 50) * 0.03;
       stars.scale.y = 1 + Math.min(velocity, 50) * 0.018;
 
       // clouds
-      const cloudIn = seg(p, 0.66, 0.82);
+      const cloudIn = seg(p, 0.8, 0.92);
       clouds.forEach((s, i) => {
         const mat = s.material as THREE.SpriteMaterial;
-        mat.opacity = cloudIn * (0.30 + (i % 5) * 0.06) * (1 - reveal * 0.92);
+        mat.opacity = cloudIn * (0.42 + (i % 5) * 0.07) * (1 - reveal * 0.92);
         s.position.z += 0; // positions fixed; camera moves through them
       });
 
@@ -1202,9 +1208,9 @@ export default function ScrollJourney() {
   }, []);
 
   const introOpacity = 1 - seg(progress, 0.08, 0.3);
-  const midOpacity = seg(progress, 0.73, 0.8) * (1 - seg(progress, 0.84, 0.91));
-  const heroOpacity = seg(progress, 0.86, 0.99);
-  const flash = seg(progress, 0.82, 0.92) * (1 - seg(progress, 0.92, 1));
+  const midOpacity = seg(progress, 0.85, 0.9) * (1 - seg(progress, 0.93, 0.97));
+  const heroOpacity = seg(progress, 0.93, 1);
+  const flash = seg(progress, 0.9, 0.96) * (1 - seg(progress, 0.96, 1));
 
   return (
     <section ref={sectionRef} className="journey" id="home" aria-label="ARZ Institute of Technology">
