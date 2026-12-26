@@ -1219,7 +1219,8 @@ export default function ScrollJourney() {
             <br />
             begins here
           </h1>
-          <p className="journey-intro-sub">Websites • Software • Apps — Zafarwal &amp; Narowal</p>
+          <p className="journey-intro-sub">Websites • Trading Platforms • Software • iOS &amp; Android Apps • AI Chatbot &amp; Automation</p>
+          <p className="journey-intro-offer">Apne business ke liye website, software ya app banwayein — free quote, 24 hours available.</p>
           <div className="hero-cta journey-intro-cta">
             <a
               className="btn btn-primary btn-lg"
@@ -1274,7 +1275,7 @@ export default function ScrollJourney() {
             </a>
           </div>
           <ul className="hero-badges">
-            <li><strong>13</strong><span>Services</span></li>
+            <li><strong>19</strong><span>Services</span></li>
             <li><strong>24 Hours</strong><span>Open, every day</span></li>
             <li><strong>Zafarwal + Narowal</strong><span>Local team you can visit</span></li>
             <li><strong>WhatsApp</strong><span>Fast reply, free quote</span></li>

@@ -19,6 +19,12 @@ const SERVICES = [
   "Google Maps Listing",
   "Social Media Marketing",
   "Content Creation",
+  "Trading Website",
+  "AI Chatbot",
+  "AI Automation System",
+  "Loan Management System",
+  "Qist / Installment Shop Software",
+  "iOS App",
   "Ads Making",
   "Other / Not sure yet",
 ];

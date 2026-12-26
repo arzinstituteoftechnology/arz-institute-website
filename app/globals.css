@@ -381,3 +381,12 @@ section[id]{scroll-margin-top:84px}
 /* Intro WhatsApp glow pulse + faster headline gradient flow */
 .journey-intro-cta .btn-primary{animation:ctaGlow 2.4s ease-in-out infinite}
 .journey-title{animation:shineMove 3.6s linear infinite,titleRise 1.4s cubic-bezier(.2,.8,.2,1) both}
+
+/* Improvements 2026-12-26: hero visible immediately, real map directions */
+.journey-title{animation:shineMove 3.6s linear infinite,titleRise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes titleRise{from{opacity:.35;transform:translateY(16px)}to{opacity:1;transform:none}}
+.journey-intro-offer{font-size:17px;color:#f0f9ff;text-shadow:0 2px 16px rgba(0,0,0,.8);margin:0 0 24px;max-width:640px}
+.map-block{margin-top:20px}
+.map-block .map-wrap{margin-top:0;height:280px}
+.map-directions{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:#0b66ff;color:#fff;font-weight:700;padding:11px 22px;border-radius:999px;text-decoration:none;box-shadow:0 10px 24px rgba(11,102,255,.3)}
+.map-directions:hover{background:#0952cc;color:#fff}

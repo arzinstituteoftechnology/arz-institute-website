@@ -139,6 +139,60 @@ const SERVICES: Service[] = [
     ],
   },
   {
+    id: "trading", icon: "📈", title: "Trading Website", desc: "Trading platform with live charts", base: 250000,
+    options: [
+      { id: "charts-t", label: "Live charts & rates", desc: "Real-time graph aur prices", price: 80000 },
+      { id: "wallet-t", label: "User wallet system", desc: "Deposit / withdraw hisaab", price: 90000 },
+      { id: "admin-t", label: "Admin control panel", desc: "Users aur trades control", price: 70000 },
+      { id: "kyc-t", label: "KYC verification", desc: "ID verify system", price: 50000 },
+    ],
+  },
+  {
+    id: "chatbot", icon: "🤖", title: "AI Chatbot", desc: "Website / WhatsApp AI jawab system", base: 80000,
+    options: [
+      { id: "wa-c", label: "WhatsApp chatbot", desc: "WhatsApp par auto jawab", price: 60000 },
+      { id: "urdu-c", label: "Urdu + English", desc: "Dono zubaano mein jawab", price: 30000 },
+      { id: "order-c", label: "Order / booking lena", desc: "Chat se order confirm", price: 45000 },
+      { id: "train-c", label: "Monthly training & updates", desc: "Har month behtar jawab", price: 15000, monthly: true },
+    ],
+  },
+  {
+    id: "automation", icon: "⚙️", title: "AI Automation System", desc: "Business kaam auto karein", base: 120000,
+    options: [
+      { id: "reply-a", label: "Auto customer replies", desc: "Messages ka foran jawab", price: 50000 },
+      { id: "reminder-a", label: "Auto reminders", desc: "Payment / appointment reminder", price: 40000 },
+      { id: "report-a", label: "Auto reports", desc: "Roz ki report email par", price: 35000 },
+      { id: "crm-a", label: "CRM connection", desc: "Customer record auto update", price: 60000 },
+    ],
+  },
+  {
+    id: "loan", icon: "🏦", title: "Loan Management System", desc: "Loan / qist hisaab system", base: 150000,
+    options: [
+      { id: "schedule-l", label: "Installment schedules", desc: "Qistoon ka calendar", price: 40000 },
+      { id: "reminder-l", label: "Due reminders", desc: "Qist due par auto reminder", price: 35000 },
+      { id: "defaulter-l", label: "Defaulter reports", desc: "Late customers ki list", price: 30000 },
+      { id: "app-l", label: "Customer mobile app", desc: "Customer apna hisaab dekhe", price: 90000 },
+    ],
+  },
+  {
+    id: "qistshop", icon: "📺", title: "Qist / Installment Shop Software", desc: "Electronics qistoon wali shop", base: 100000,
+    options: [
+      { id: "stock-q", label: "Stock management", desc: "TV, fridge, mobile stock", price: 40000 },
+      { id: "reminder-q", label: "Qist reminders", desc: "Due date par reminder", price: 30000 },
+      { id: "receipt-q", label: "Receipts & printing", desc: "Qist ki raseed print", price: 20000 },
+      { id: "online-q", label: "Online (cloud) version", desc: "Mobile se hisaab, auto backup", price: 50000 },
+    ],
+  },
+  {
+    id: "iosapp", icon: "🍎", title: "iOS App", desc: "iPhone app + App Store publish", base: 250000,
+    options: [
+      { id: "push-i", label: "Push notifications", desc: "Offers & updates", price: 35000 },
+      { id: "pay-i", label: "In-app payments", desc: "App ke andar payment", price: 70000 },
+      { id: "admin-i", label: "Admin panel", desc: "App content control", price: 60000 },
+      { id: "android-i", label: "Android version too", desc: "Dono stores par app", price: 120000 },
+    ],
+  },
+  {
     id: "ads", icon: "🎯", title: "Ads Making", desc: "Facebook / Instagram / Google ads", base: 0, fromLabel: "Rs 5,000 se shuru",
     options: [
       { id: "single-ad", label: "Single ad creative", desc: "Ek ad design + copy", price: 5000 },

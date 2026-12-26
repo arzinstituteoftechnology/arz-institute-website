@@ -34,7 +34,7 @@ const services = [
   {
     icon: "🛒",
     title: "E-commerce Website Development",
-    text: "Online stores and multi-vendor marketplaces with product catalogues, cart, checkout, cash on delivery, wallets and seller dashboards.",
+    text: "Online stores with product catalogues, cart, checkout, cash on delivery, online payments and seller dashboards.",
   },
   {
     icon: "💻",
@@ -75,6 +75,36 @@ const services = [
     icon: "🎯",
     title: "Ads Making",
     text: "Facebook, Instagram and Google ad creatives and campaigns, targeted to Zafarwal, Narowal or anywhere your customers are.",
+  },
+  {
+    icon: "📈",
+    title: "Trading Website Development",
+    text: "Trading platforms with live charts, user accounts, deposits, withdrawals, admin controls and secure wallet management.",
+  },
+  {
+    icon: "🤖",
+    title: "AI Chatbot",
+    text: "AI chatbot for your website and WhatsApp — customers ko foran jawab, orders aur enquiries auto handle, 24 hours.",
+  },
+  {
+    icon: "⚙️",
+    title: "AI Automation System",
+    text: "Business ke repeat kaam auto karein — customer replies, reminders, reports aur follow-ups baghair manual mehnat ke.",
+  },
+  {
+    icon: "🏦",
+    title: "Loan Management System",
+    text: "Loan aur qistoon ka mukammal system — customer accounts, installment schedules, due reminders, receipts aur defaulter reports.",
+  },
+  {
+    icon: "📺",
+    title: "Qist / Installment Shop Software",
+    text: "Qiston par electronics dene wali shops ke liye software — TV, fridge, mobile ki qistein, customer hisaab, stock aur payment reminders.",
+  },
+  {
+    icon: "🍎",
+    title: "iOS App Development",
+    text: "iPhone apps designed, built and published on the App Store — connected to your website or software with secure login.",
   },
 ];
 
@@ -250,7 +280,7 @@ export default function Home() {
               and we stay available after delivery, 24 hours.
             </p>
             <p>
-              From a single shop website to a complete marketplace or ERP
+              From a single shop website to a complete trading platform or ERP
               system, you deal directly with the people who build your product.
               No middlemen, no disappearing after payment.
             </p>
@@ -261,12 +291,12 @@ export default function Home() {
               <span>Open, every day</span>
             </div>
             <div className="stat">
-              <strong>13</strong>
+              <strong>19</strong>
               <span>Core services</span>
             </div>
             <div className="stat">
-              <strong>23,000+</strong>
-              <span>Products on our marketplace</span>
+              <strong>100%</strong>
+              <span>Custom-built — no ready-made templates</span>
             </div>
             <div className="stat">
               <strong>2</strong>
@@ -378,6 +408,9 @@ export default function Home() {
               <li><a href="#services">E-commerce Websites</a></li>
               <li><a href="#services">Custom Software</a></li>
               <li><a href="#services">Mobile Apps</a></li>
+              <li><a href="#services">Trading Websites</a></li>
+              <li><a href="#services">AI Chatbot &amp; Automation</a></li>
+              <li><a href="#services">Loan &amp; Qist Software</a></li>
               <li><a href="#services">Social Media &amp; Ads</a></li>
             </ul>
           </div>
