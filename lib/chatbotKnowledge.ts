@@ -50,7 +50,7 @@ export interface ChatReply {
 export const initialContext = (): ChatContext => ({ stage: "idle", picked: [] });
 
 export const GREETING =
-  "Assalam-o-Alaikum! Main ARZ Institute of Technology ki AI assistant hoon. " +
+  "Assalam-o-Alaikum! Mera naam Kashmala hai, main ARZ Institute of Technology ki AI assistant hoon. " +
   "Aap mujh se voice ya likh kar baat kar sakte hain — apna project share karein, " +
   "main aap ko us ki estimate price bhi bana kar de dungi. Kya banwana hai aap ko?";
 
@@ -405,6 +405,39 @@ const SERVICE_LIST_TEXT =
   "\nKis cheez ki detail ya price chahiye? Apna project bhi share kar sakte hain, main estimate bana dungi.";
 
 const INTENTS: Intent[] = [
+  {
+    patterns: [
+      "ap ka naam", "aap ka naam", "tumhara naam", "tera naam", "naam kya hai",
+      "naam kya ha", "what is your name", "your name", "who are you",
+      "ap kon ho", "aap kaun hain", "تمہارا نام", "آپ کا نام", "نام کیا ہے",
+    ],
+    answer:
+      "Mera naam Kashmala hai, main ARZ Institute of Technology ki AI assistant hoon. " +
+      "Main aap ko services, prices aur technology ki maloomat de sakti hoon, aur aap ke project ki estimate bhi bana sakti hoon. Batayein, aap ko kya banwana hai?",
+    suggestions: GREETING_SUGGESTIONS,
+  },
+  {
+    patterns: [
+      "kis company ne banaya", "kis ne banaya", "kis ne banai", "kis ne create",
+      "who made you", "who created you", "who built you", "company ne banaya",
+      "تمہیں کس نے بنایا", "آپ کو کس نے بنایا", "کس کمپنی نے بنایا",
+    ],
+    answer:
+      "Mujhe ARZ Institute of Technology ne banaya hai — wahi company jo websites, software, mobile apps, games, AI chatbot aur AI automation systems banati hai. " +
+      "Main unhi ke clients ki madad ke liye yahan hoon: sawalon ke jawab, project samajhna aur estimate price banana.",
+    suggestions: GREETING_SUGGESTIONS,
+  },
+  {
+    patterns: [
+      "founder", "owner kaun", "owner kon", "malik kaun", "malik kon",
+      "company ka owner", "ceo kaun", "ceo kon", "who is the owner",
+      "who founded", "بانی", "مالک کون",
+    ],
+    answer:
+      "ARZ Institute of Technology ke founder aur owner Zeeshan Ahmad hain. " +
+      "Wohi team ki rehnumai karte hain jo aap ke liye website, software, app ya AI system banati hai.",
+    suggestions: GREETING_SUGGESTIONS,
+  },
   {
     patterns: ["assalam", "salam", "hello", "hi ", "hey", "السلام"],
     answer:
