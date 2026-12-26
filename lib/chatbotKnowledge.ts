@@ -575,6 +575,93 @@ const PROJECT_INTENTS: Intent[] = [
       "Agar aap ke clinic ke liye bhi aisa system chahiye to main abhi estimate price bana dun?",
     suggestions: ["Custom Software ki estimate bana dein", "Apna project share karna hai", "Services bata dein"],
   },
+  {
+    patterns: [
+      "rumamall kya", "ruma mall kya", "rumamall hai", "rumamall project",
+      "روما مال کیا", "روما مال",
+    ],
+    answer:
+      "RumaMall ek global online marketplace hai — yani ek aisi website jahan bohat si categories ke products hote hain aur sellers apni online dukaan bana kar wohi products apne naam se bech sakte hain.\n" +
+      "Is mein kya hai: bara product catalogue (electronics, fashion, bags, watches, gaming waghera), search aur categories, cart aur checkout, seller dashboard, orders ka poora system, buyer-seller messaging, reviews aur ratings, wallet aur earning system, aur referral system. Admin ke liye alag panel hai jahan se stores, orders, payments aur poori website manage hoti hai.\n" +
+      "Seller ko apna stock khareed kar rakhna nahi parta — system mein maujood products ko apni dukaan par relist karke bechna shuru kar sakta hai. Earning ka poora model main alag se bhi samjha sakti hoon — poochein \"RumaMall se earning kasay hogi\".",
+    suggestions: ["RumaMall se earning kasay hogi?", "RumaMall par seller kasay banein?", "Apna project share karna hai"],
+  },
+  {
+    patterns: [
+      "rumamall earning", "rumamall se earning", "earning kasay hogi", "earning kaise hogi",
+      "rumamall profit", "rumamall munafa", "rumamall business model", "business model samjha",
+      "روما مال سے کمائی", "کمائی کیسے ہوگی",
+    ],
+    answer:
+      "RumaMall ka business model simple hai, step by step samjhein:\n" +
+      "1) Seller system ke products apni dukaan par relist karta hai. Har product ki retail price hoti hai, aur seller ke liye wholesale price us se 20% kam hoti hai — yani retail ka 0.8 hissa. Masalan product $100 ka hai to seller ki wholesale price $80 hogi.\n" +
+      "2) Jab buyer order karta hai, seller apne Wallet se sirf wholesale price ($80) pay karta hai. Wholesale payment verify hue baghair order aage nahi barhta — ye system ka rule hai taake koi dhoka na ho.\n" +
+      "3) Order deliver ho jaye aur admin use complete kare, to seller ko poori retail rakam ($100) us ke Available balance mein mil jati hai — yani wholesale ke $80 wapas aur $20 profit, dono.\n" +
+      "4) Sale par commission ZERO hai — RumaMall seller ki sale se koi hissa nahi kaatta, profit poora seller ka hota hai.\n" +
+      "5) Is ke ilawa referral earning bhi hai: aap jis seller ko layein, us ke profit par aap ko hissa milta hai, lekin ye paisa platform deta hai, us seller ke profit se nahi katta.\n" +
+      "To short mein: seller wholesale par product uthata hai, retail par bechta hai, farq us ka profit hai — baghair stock rakhe, baghair commission diye.",
+    suggestions: ["RumaMall par seller kasay banein?", "Referral system samjha dein", "Wallet aur withdrawal kasay hai?"],
+  },
+  {
+    patterns: [
+      "seller kasay bane", "seller kaise bane", "seller banna", "rumamall seller",
+      "dukaan kasay banayein rumamall", "store kasay banayein", "سیلر کیسے بنیں",
+    ],
+    answer:
+      "RumaMall par seller banna asaan hai:\n" +
+      "1) Seller registration form bharein — Gmail par OTP code aayega, wo confirm karein, kuch sawalon ke jawab dein aur terms accept karein.\n" +
+      "2) Aap ki store ki request admin ke paas jati hai, approve hone par aap ki online dukaan ban jati hai aur seller dashboard mil jata hai.\n" +
+      "3) Apne Wallet mein deposit karein — yehi paisa wholesale payment ke liye istemal hota hai.\n" +
+      "4) Catalogue se products chun kar apni dukaan par relist karein. Buyer order kare to Wallet se wholesale price pay karein, order complete hone par poori retail rakam Available balance mein aa jayegi.\n" +
+      "Sale commission zero hai, is liye jo profit banta hai wo poora aap ka hai. Agar aap ke liye bhi aisi marketplace website banwani ho to main estimate bana dun?",
+    suggestions: ["RumaMall se earning kasay hogi?", "E-commerce Website ki estimate bana dein", "Apna project share karna hai"],
+  },
+  {
+    patterns: [
+      "wholesale model", "relist", "wholesale kasay", "wholesale price kasay",
+      "converter", "ہول سیل", "ری لسٹ",
+    ],
+    answer:
+      "Wholesale aur relist model is tarah kaam karta hai:\n" +
+      "System ke har product ki ek retail price hai. Seller jab product apni dukaan par relist karta hai, to us ke liye wholesale price retail ka 0.8 hissa hoti hai — yani 20% kam. Masalan $50 wala product seller ko $40 wholesale mein parta hai, aur bechne par $10 profit banta hai.\n" +
+      "Buyer ka order aane par seller apne Wallet se wholesale rakam pay karta hai. Ye payment verify hone ke baad hi order process aur ship hota hai — pehle payment, phir delivery, taake system mehfooz rahe.\n" +
+      "Order deliver aur admin complete kare to poori retail rakam seller ke Available balance mein aa jati hai: wholesale wapas plus profit. Is tarah seller ko pehle se stock khareedna nahi parta, sirf order aane par wholesale pay karna hota hai.",
+    suggestions: ["RumaMall se earning kasay hogi?", "Wallet aur withdrawal kasay hai?", "Apna project share karna hai"],
+  },
+  {
+    patterns: [
+      "referral", "refer karne", "team earning", "level 1", "l1 l2", "ریفریل",
+    ],
+    answer:
+      "RumaMall ka referral system teen levels ka hai:\n" +
+      "• Level 1 (jo seller aap seedha layein): us ke profit ka 10%\n" +
+      "• Level 2 (aap ke seller ke laye hue seller): profit ka 5%\n" +
+      "• Level 3: profit ka 2%\n" +
+      "Sab se achi baat: ye referral paisa platform apni taraf se deta hai — jis seller ne sale ki hai, us ke profit se ek paisa bhi nahi katta. Masalan aap ke Level 1 seller ne $20 profit kamaya to aap ko $2 referral milega, aur seller ko us ke poore $20 bhi milenge.\n" +
+      "Referral earning order ship hone par aap ke Available balance mein aati hai, jahan se aap withdrawal kar sakte hain.",
+    suggestions: ["RumaMall se earning kasay hogi?", "Wallet aur withdrawal kasay hai?", "Apna project share karna hai"],
+  },
+  {
+    patterns: [
+      "wallet", "available balance", "withdrawal", "paisa nikalna", "earning nikalna",
+      "withdraw kasay", "والٹ", "رقم نکالنا",
+    ],
+    answer:
+      "RumaMall mein do balances hain, dono ka kaam alag hai:\n" +
+      "• Wallet: is mein aap deposit karte hain, aur isi se orders ki wholesale payment hoti hai. Wholesale sirf Wallet se pay hoti hai.\n" +
+      "• Available: aap ki earning yahan aati hai — order complete hone par poori retail rakam, aur referral earning bhi. Withdrawal isi Available balance se hota hai.\n" +
+      "Withdrawal ki security ke liye authenticator app (2FA) lazmi hai — yani paisa nikalne se pehle aap ke phone ki authenticator app se code confirm hota hai, taake koi aur aap ke account se paisa na nikaal sake. Withdrawal request admin approve karta hai, phir payout ho jata hai.",
+    suggestions: ["RumaMall se earning kasay hogi?", "Commission kitna hai?", "Apna project share karna hai"],
+  },
+  {
+    patterns: [
+      "commission kitna", "commission hai", "sale commission", "rumamall commission", "کمیشن",
+    ],
+    answer:
+      "RumaMall par sale commission ZERO hai — 0%. Seller jo product bechta hai, us ke profit se platform koi hissa nahi kaatta. Masalan $100 retail aur $80 wholesale wala product becha to $20 profit poora seller ka hai, aur order complete hone par poore $100 Available balance mein aate hain.\n" +
+      "Referral earning bhi seller ke profit se nahi katti — wo platform apni taraf se deta hai. Yani seller ki kamai par koi katauti nahi hoti.",
+    suggestions: ["RumaMall se earning kasay hogi?", "Referral system samjha dein", "Apna project share karna hai"],
+  },
 ];
 
 function matchIntent(text: string): Intent | undefined {
