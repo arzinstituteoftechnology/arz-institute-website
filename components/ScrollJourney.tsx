@@ -1281,7 +1281,7 @@ export default function ScrollJourney() {
               target="_blank"
               rel="noopener"
             >
-              Chat on WhatsApp
+              Contact us for your solution
             </a>
             <a className="btn btn-glass btn-lg" href="#services">
               See Our Services
@@ -1321,7 +1321,7 @@ export default function ScrollJourney() {
               target="_blank"
               rel="noopener"
             >
-              Chat on WhatsApp
+              Contact us for your solution
             </a>
             <a className="btn btn-glass btn-lg" href="#services">
               See Our Services

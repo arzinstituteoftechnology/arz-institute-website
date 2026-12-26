@@ -18,7 +18,7 @@ export default function Terms() {
           <h2>Delivery &amp; revisions</h2>
           <p>Delivery timelines are agreed per project before work begins. Reasonable revisions within the agreed scope are included in the price; new features or changes outside the agreed scope are quoted separately and only done after your approval.</p>
           <h2>Support</h2>
-          <p>We provide after-delivery support as agreed in your project package. Contact us any time on WhatsApp 0308 5366339.</p>
+          <p>We provide after-delivery support as agreed in your project package. Contact us any time on WhatsApp.</p>
           <h2>Contact</h2>
           <p>ARZ Institute of Technology, Purana Chawinda Road, near Eliya Gym, Zafarwal, District Narowal. Email: arzinstituteoftechnology@gmail.com</p>
         </div>

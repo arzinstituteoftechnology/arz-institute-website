@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Web Developer in Zafarwal & Narowal | ARZ Institute of Technology",
   description:
-    "ARZ Institute of Technology — full stack web development, e-commerce websites, custom software, mobile app development, social media marketing, content creation and ads making in Zafarwal & Narowal, Punjab. Open 24 hours. Call/WhatsApp 0308 5366339.",
+    "ARZ Institute of Technology — full stack web development, e-commerce websites, custom software, mobile app development, social media marketing, content creation and ads making in Zafarwal & Narowal, Punjab. Open 24 hours. Contact us for your solution.",
   keywords: [
     "web developer Zafarwal",
     "web developer Narowal",

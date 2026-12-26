@@ -80,15 +80,6 @@ const services = [
 
 const work = [
   {
-    icon: "🛍️",
-    grad: "linear-gradient(135deg,#0b66ff,#38bdf8)",
-    tag: "E-commerce Marketplace",
-    title: "RumaMall",
-    text: "A global multi-vendor marketplace: 20 country storefronts, 23,000+ products, seller stores, wholesale system, wallets, referrals and a full admin panel.",
-    link: "https://rumamall.com",
-    linkText: "rumamall.com →",
-  },
-  {
     icon: "🐔",
     grad: "linear-gradient(135deg,#16a34a,#84cc16)",
     tag: "Custom Software / ERP",
@@ -354,7 +345,7 @@ export default function Home() {
               </p>
               <h3>📞 Call / WhatsApp</h3>
               <p>
-                <a href="tel:+923085366339">0308 5366339</a>
+                <a href="tel:+923085366339">Contact us for your solution</a>
               </p>
               <h3>✉️ Email</h3>
               <p>
@@ -394,7 +385,7 @@ export default function Home() {
             <p className="footer-head">Contact</p>
             <ul>
               <li>Purana Chawinda Road, near Eliya Gym, Zafarwal</li>
-              <li><a href="tel:+923085366339">0308 5366339</a></li>
+              <li><a href="tel:+923085366339">Contact us for your solution</a></li>
               <li>
                 <a href="mailto:arzinstituteoftechnology@gmail.com">
                   arzinstituteoftechnology@gmail.com

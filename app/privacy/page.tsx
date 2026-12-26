@@ -20,7 +20,7 @@ export default function Privacy() {
           <h2>Cookies &amp; analytics</h2>
           <p>Our website uses only essential browser storage (for example, remembering your sound preference). We do not use advertising trackers on this website.</p>
           <h2>Your rights</h2>
-          <p>You can ask us any time to update or delete your information by contacting us on WhatsApp 0308 5366339 or email arzinstituteoftechnology@gmail.com.</p>
+          <p>You can ask us any time to update or delete your information by contacting us on WhatsApp or email arzinstituteoftechnology@gmail.com.</p>
         </div>
       </section>
     </>

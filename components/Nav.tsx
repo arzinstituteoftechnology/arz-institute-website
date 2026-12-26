@@ -21,7 +21,7 @@ export default function Nav() {
         </nav>
         <div className="nav-actions">
           <a className="btn btn-ghost" href="tel:+923085366339">
-            0308 5366339
+            Contact Us
           </a>
           <a
             className="btn btn-primary"
