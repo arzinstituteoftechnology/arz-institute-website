@@ -390,3 +390,43 @@ section[id]{scroll-margin-top:84px}
 .map-block .map-wrap{margin-top:0;height:280px}
 .map-directions{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:#0b66ff;color:#fff;font-weight:700;padding:11px 22px;border-radius:999px;text-decoration:none;box-shadow:0 10px 24px rgba(11,102,255,.3)}
 .map-directions:hover{background:#0952cc;color:#fff}
+
+/* Mobile view fix 2026-12-26: compact header, uncrowded hero (412px) */
+@media(max-width:720px){
+  .container{padding:0 14px}
+  section[id]{scroll-margin-top:62px}
+  /* Compact header: ~48px instead of ~68px */
+  .nav-wrap{padding-top:7px;padding-bottom:7px;gap:8px}
+  .brand{gap:8px}
+  .brand-mark{width:34px;height:34px;border-radius:9px;font-size:18px}
+  .brand-text{font-size:15px;line-height:1.1}
+  .brand-text small{font-size:9.5px;letter-spacing:.8px}
+  .nav-actions{gap:6px}
+  .nav-actions .btn{padding:8px 12px;font-size:13.5px;border-radius:8px}
+  .menu-btn{font-size:21px;padding:4px 2px;line-height:1}
+  /* Hero overlays: text at top, Earth clear below, room for floats */
+  .journey-overlay{padding:6svh 20px 118px;justify-content:flex-start}
+  .journey-intro{background:linear-gradient(180deg,rgba(2,6,23,.82) 0%,rgba(2,6,23,.55) 52%,rgba(2,6,23,.10) 78%,rgba(2,6,23,0) 100%)}
+  .journey-hero{background:linear-gradient(180deg,rgba(2,20,48,.78) 0%,rgba(2,20,48,.5) 60%,rgba(2,20,48,.12) 100%);padding-top:5svh}
+  .journey-overlay .eyebrow{font-size:11px;letter-spacing:1.4px;line-height:1.5;margin-bottom:8px}
+  .journey-title{font-size:38px;line-height:1.08;margin-bottom:14px}
+  .journey-intro-sub{font-size:15px;line-height:1.55;margin-bottom:12px}
+  .journey-intro-offer{font-size:14.5px;line-height:1.55;margin-bottom:16px}
+  .journey-hero-title{font-size:30px;line-height:1.15;margin-bottom:12px}
+  .journey-hero .hero-sub{font-size:15px;line-height:1.55;margin-bottom:18px}
+  /* Buttons full-width, neat stack */
+  .journey-overlay .hero-cta{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:16px}
+  .journey-overlay .hero-cta .btn{width:100%;text-align:center;padding:13px 16px;font-size:15.5px}
+  .journey-intro-cta{margin-bottom:16px}
+  .journey-scroll-hint{font-size:13px}
+  .hero-badges{gap:8px}
+  .hero-badges li{min-width:calc(50% - 4px);padding:10px 12px;border-radius:11px}
+  .hero-badges strong{font-size:16px}
+  .hero-badges span{font-size:12px}
+  /* Floats smaller, stacked clear of text */
+  .sound-toggle{right:14px;bottom:78px;height:40px;padding:0 13px;font-size:13px}
+  .wa-float{right:14px;bottom:14px;width:50px;height:50px}
+  .journey-progress-rail{display:none}
+  .journey-mid{justify-content:flex-end;padding-bottom:18vh}
+  .journey-mid-text{font-size:22px;padding:9px 20px}
+}

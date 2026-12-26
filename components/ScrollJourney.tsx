@@ -294,7 +294,7 @@ export default function ScrollJourney() {
   const mountRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const [soundOn, setSoundOn] = useState(true);
-  const soundRef = useRef({ on: false, ctx: null as AudioContext | null, gain: null as GainNode | null, filter: null as BiquadFilterNode | null });
+  const soundRef = useRef({ on: true, ctx: null as AudioContext | null, gain: null as GainNode | null, filter: null as BiquadFilterNode | null });
 
   const welcomedRef = useRef(false);
 
@@ -854,10 +854,24 @@ export default function ScrollJourney() {
     scene.add(sun);
 
     // ---- Sound: filtered noise = wind/whoosh, tied to scroll ----
+    // Mobile browsers block audio until a user gesture, and touchstart
+    // alone does NOT count as activation in mobile Chrome — the context
+    // is created suspended and stays silent. So: remember that the user
+    // has touched/wheeled, and keep retrying resume() on scroll,
+    // touchmove and touchend (touchend/pointerup do count as activation).
+    // Result: sound turns itself ON as soon as scrolling starts.
+    let userInteracted = false;
+    let lastResumeTry = 0;
     const ensureAudio = () => {
       const s = soundRef.current;
       if (s.ctx) {
-        if (s.ctx.state === "suspended") void s.ctx.resume();
+        if (s.ctx.state === "suspended") {
+          const now = performance.now();
+          if (now - lastResumeTry > 250) {
+            lastResumeTry = now;
+            void s.ctx.resume().catch(() => undefined);
+          }
+        }
         return;
       }
       try {
@@ -885,14 +899,21 @@ export default function ScrollJourney() {
         s.ctx = ctx;
         s.gain = gain;
         s.filter = filter;
+        if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
       } catch {
         /* audio unavailable */
       }
     };
-    const onFirstInteract = () => ensureAudio();
+    const onFirstInteract = () => {
+      userInteracted = true;
+      if (soundRef.current.on) ensureAudio();
+    };
     window.addEventListener("pointerdown", onFirstInteract, { passive: true });
+    window.addEventListener("pointerup", onFirstInteract, { passive: true });
     window.addEventListener("wheel", onFirstInteract, { passive: true });
     window.addEventListener("touchstart", onFirstInteract, { passive: true });
+    window.addEventListener("touchmove", onFirstInteract, { passive: true });
+    window.addEventListener("touchend", onFirstInteract, { passive: true });
     window.addEventListener("keydown", onFirstInteract);
 
     let mouseX = 0, mouseY = 0, parX = 0, parY = 0;
@@ -915,6 +936,16 @@ export default function ScrollJourney() {
       target = clamp01(-rect.top / Math.max(total, 1));
       velocity = Math.min(60, Math.abs(window.scrollY - lastScrollY));
       lastScrollY = window.scrollY;
+      // Scroll start = sound start (mobile): if the user has touched the
+      // screen (or the browser has seen any activation) and sound is ON,
+      // create/resume the context right here so the whoosh is audible
+      // from the first scroll movement.
+      const activated =
+        userInteracted ||
+        (typeof navigator !== "undefined" &&
+          "userActivation" in navigator &&
+          navigator.userActivation.hasBeenActive);
+      if (activated && soundRef.current.on) ensureAudio();
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -922,9 +953,13 @@ export default function ScrollJourney() {
     const onResize = () => {
       if (!mount.clientWidth || !mount.clientHeight) return;
       camera.aspect = mount.clientWidth / mount.clientHeight;
+      // Portrait phones: widen the FOV so Earth/planets shrink and stop
+      // crowding behind the hero text (412px screenshot fix).
+      camera.fov = camera.aspect < 0.8 ? 74 : 60;
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
     };
+    onResize();
     window.addEventListener("resize", onResize);
 
     const clock = new THREE.Clock();
@@ -991,7 +1026,11 @@ export default function ScrollJourney() {
       // Aim drifts from Earth centre onto the pin itself as we zoom in,
       // then back out to the reveal framing.
       const aimX = earth.position.x * (1 - reveal) + (pinWorld.x - earth.position.x) * pinZoom * (1 - reveal);
-      const aimY = earth.position.y + (pinWorld.y - earth.position.y) * pinZoom * (1 - reveal);
+      // Portrait: aim above Earth during the intro so the globe sits in
+      // the lower half, clear of the headline/buttons; eases out as the
+      // fly-in begins so pin zoom/dive framing is unchanged.
+      const portraitIntroLift = camera.aspect < 0.8 ? 6.5 * (1 - fly) : 0;
+      const aimY = earth.position.y + (pinWorld.y - earth.position.y) * pinZoom * (1 - reveal) + portraitIntroLift;
       const aimZ = earth.position.z + (pinWorld.z - earth.position.z) * pinZoom * (1 - reveal);
       camera.lookAt(aimX, aimY, aimZ);
 
@@ -1189,8 +1228,11 @@ export default function ScrollJourney() {
       window.removeEventListener("mousemove", onMouse);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointerdown", onFirstInteract);
+      window.removeEventListener("pointerup", onFirstInteract);
       window.removeEventListener("wheel", onFirstInteract);
       window.removeEventListener("touchstart", onFirstInteract);
+      window.removeEventListener("touchmove", onFirstInteract);
+      window.removeEventListener("touchend", onFirstInteract);
       window.removeEventListener("keydown", onFirstInteract);
       if (soundRef.current.ctx) void soundRef.current.ctx.close();
       soundRef.current.ctx = null;
