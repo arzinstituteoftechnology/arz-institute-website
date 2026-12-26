@@ -406,12 +406,12 @@ section[id]{scroll-margin-top:84px}
   .menu-btn{font-size:21px;padding:4px 2px;line-height:1}
   /* Hero overlays: text at top, Earth clear below, room for floats */
   .journey-overlay{padding:6svh 20px 118px;justify-content:flex-start}
-  .journey-intro{background:linear-gradient(180deg,rgba(2,6,23,.82) 0%,rgba(2,6,23,.55) 52%,rgba(2,6,23,.10) 78%,rgba(2,6,23,0) 100%)}
+  .journey-intro{background:linear-gradient(180deg,rgba(2,6,23,.72) 0%,rgba(2,6,23,.34) 34%,rgba(2,6,23,0) 58%)}
   .journey-hero{background:linear-gradient(180deg,rgba(2,20,48,.78) 0%,rgba(2,20,48,.5) 60%,rgba(2,20,48,.12) 100%);padding-top:5svh}
+  /* Mobile intro: only headline + buttons, Earth clear below */
+  .journey-intro .eyebrow,.journey-intro-sub,.journey-intro-offer{display:none}
   .journey-overlay .eyebrow{font-size:11px;letter-spacing:1.4px;line-height:1.5;margin-bottom:8px}
-  .journey-title{font-size:38px;line-height:1.08;margin-bottom:14px}
-  .journey-intro-sub{font-size:15px;line-height:1.55;margin-bottom:12px}
-  .journey-intro-offer{font-size:14.5px;line-height:1.55;margin-bottom:16px}
+  .journey-title{font-size:40px;line-height:1.08;margin-bottom:20px}
   .journey-hero-title{font-size:30px;line-height:1.15;margin-bottom:12px}
   .journey-hero .hero-sub{font-size:15px;line-height:1.55;margin-bottom:18px}
   /* Buttons full-width, neat stack */
