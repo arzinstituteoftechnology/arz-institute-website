@@ -534,6 +534,49 @@ const INTENTS: Intent[] = [
   },
 ];
 
+/* Detailed public-level training for our live projects. No client-private
+   data, no internal rates or hisaab formulas — only what a visitor can
+   already see, explained so a similar business can ask for its own system. */
+const PROJECT_INTENTS: Intent[] = [
+  {
+    patterns: [
+      "zubairfarm", "zubair farm", "meatflow", "meat flow", "زبیر فارم", "میٹ فلو",
+    ],
+    answer:
+      "ZubairFarm — MeatFlow hamara banaya hua poultry aur meat business ka mukammal ERP software hai, jo zubairfarm.com par live hai aur asal business roz istemal kar raha hai.\n" +
+      "Is mein kya hai: alag alag panels — Admin, POS (retail sale), Entry Operator (roz ki entry) aur Recovery Operator (udhaar recovery) — har staff ka apna username aur PIN, taake har banda sirf apna kaam dekhe. Roz ki purchase, supply aur POS sale ki entry hoti hai, phir system khud daily hisaab aur profit reports bana deta hai. Udhaar/recovery ka record, expenses, multi-branch support, mobile par chalne wali PWA app aur auto backup bhi shamil hai.\n" +
+      "Technology: Next.js + MySQL par bana cloud software hai — mobile ya computer, kahin se bhi login karke kaam ho sakta hai, data secure aur backup ke saath.\n" +
+      "Ye kis ke liye hai: poultry farm, chicken sale centre aur meat shop — wholesale aur retail dono kaam karne walon ke liye.\n" +
+      "Agar aap ke farm ya meat shop ke liye bhi aisa hi system chahiye to main abhi aap ki estimate price bana dun?",
+    suggestions: ["Poultry Farm Software ki estimate bana dein", "Apna project share karna hai", "Services bata dein"],
+  },
+  {
+    patterns: [
+      "zam zam", "zamzam", "زم زم",
+    ],
+    answer:
+      "Zam Zam POS hamara banaya hua restaurant billing system hai — restaurant aur cafe ke roz ke kaam ke liye.\n" +
+      "Is mein kya hai: menu aur rates management, tez order entry aur billing, receipt print, tables/dine-in aur takeaway orders, kitchen tak order pohanchana, discounts, din bhar ki sales aur hisaab reports, aur staff ke liye alag login taake cashier aur manager ka kaam alag rahe. Rush ke time par bhi billing rukti nahi — system isi liye compact aur fast banaya gaya hai.\n" +
+      "Technology: Laravel par bana hai, web aur desktop dono versions mein chal sakta hai, database ke saath mehfooz hisaab aur reports.\n" +
+      "Ye kis ke liye hai: restaurant, cafe, fast food aur hotel — jahan roz billing, orders aur sales ka hisaab hota hai.\n" +
+      "Agar aap ke restaurant ke liye bhi aisa POS chahiye to main abhi estimate price bana dun?",
+    suggestions: ["Restaurant POS Software ki estimate bana dein", "Apna project share karna hai", "Services bata dein"],
+  },
+  {
+    patterns: [
+      "raheela clinic", "raheela homeopathic", "clinic ki website", "clinic website",
+      "رحیلہ کلینک", "ہومیوپیتھک کلینک",
+    ],
+    answer:
+      "Raheela Homeopathic Clinic ki website aur system hum ne banaya hai — sirf website nahi, poora clinic management system hai.\n" +
+      "Is mein kya hai: online appointment booking (fee online jama karke screenshot bhejna ya counter par dena — admin verify karta hai, phir appointment confirm hoti hai), har mareez ka token number aur queue system taake bari ka pata rahe, staff pehle se patient file tayyar kar deta hai taake doctor ka time bache, mareez ka apna account jahan us ki medicine aur course ka roz ka record rehta hai, online medicine shop, aur clinic courses (masalan allergy course) website se enroll karke backend se manage karna. Admin panel se appointments, queue, orders, medicines aur courses sab control hote hain.\n" +
+      "Technology: Next.js + MySQL par bana hai, mobile-friendly design aur voice welcome ke saath.\n" +
+      "Ye kis ke liye hai: clinic, hospital, doctor aur homeopathic/herbal practice — jahan appointment, token, patient record aur medicine sale ek hi system mein chahiye.\n" +
+      "Agar aap ke clinic ke liye bhi aisa system chahiye to main abhi estimate price bana dun?",
+    suggestions: ["Custom Software ki estimate bana dein", "Apna project share karna hai", "Services bata dein"],
+  },
+];
+
 function matchIntent(text: string): Intent | undefined {
   const t = normalize(text);
   return INTENTS.find((i) => i.patterns.some((p) => t.includes(normalize(p))));
@@ -662,6 +705,19 @@ export function processChat(rawInput: string, ctx: ChatContext): ChatReply {
     return {
       text: "Zaroor! Apna project apne alfaaz mein bata dein — masalan: \"Meri garments ki dukaan hai, online store chahiye jahan cash on delivery ho.\" Main usi se service samajh kar estimate bana dungi. Voice mein bhi bol sakte hain, mic wala button dabayein.",
       suggestions: ["Website banwani hai", "Online store / e-commerce chahiye", "Software ki price bata dein"],
+      context: ctx,
+    };
+  }
+
+  // Live-project questions first, so "ZubairFarm kya hai" explains the
+  // project instead of jumping straight into a generic estimate flow.
+  const projectIntent = PROJECT_INTENTS.find((i) =>
+    i.patterns.some((p) => t.includes(normalize(p))),
+  );
+  if (projectIntent) {
+    return {
+      text: projectIntent.answer,
+      suggestions: projectIntent.suggestions ?? GREETING_SUGGESTIONS,
       context: ctx,
     };
   }
