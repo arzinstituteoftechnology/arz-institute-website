@@ -261,30 +261,6 @@ function glowSpriteTexture(inner: string, outer: string): THREE.Texture {
   return new THREE.CanvasTexture(c);
 }
 
-/** Bright location-pin marker: green halo, green ring, solid white core. */
-function pinSpriteTexture(): THREE.Texture {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const ctx = c.getContext("2d")!;
-  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.18, "rgba(187,247,208,0.95)");
-  g.addColorStop(0.42, "rgba(34,197,94,0.75)");
-  g.addColorStop(1, "rgba(34,197,94,0)");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
-  // crisp green ring + white core so the pin reads even when Earth is small
-  ctx.strokeStyle = "rgba(74,222,128,1)";
-  ctx.lineWidth = 13;
-  ctx.beginPath(); ctx.arc(128, 128, 52, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath(); ctx.arc(128, 128, 30, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#16a34a";
-  ctx.beginPath(); ctx.arc(128, 128, 15, 0, Math.PI * 2); ctx.fill();
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 /** Small pill label sprite ("Zafarwal") shown above the Pakistan pin. */
 function labelSpriteTexture(text: string): THREE.Texture {
   const c = document.createElement("canvas");
@@ -293,9 +269,9 @@ function labelSpriteTexture(text: string): THREE.Texture {
   const r = 124;
   ctx.beginPath();
   ctx.roundRect(20, 20, 984, 280, r);
-  ctx.fillStyle = "rgba(4,32,18,0.88)";
+  ctx.fillStyle = "rgba(2,20,43,0.90)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(74,222,128,0.95)";
+  ctx.strokeStyle = "rgba(56,189,248,0.95)";
   ctx.lineWidth = 12;
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
@@ -354,6 +330,8 @@ export default function ScrollJourney() {
     camera.position.set(0, 0, 26);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     mount.appendChild(renderer.domElement);
@@ -465,14 +443,19 @@ export default function ScrollJourney() {
       "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_specular_2048.jpg",
     );
     const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(6, 96, 64),
+      new THREE.SphereGeometry(6, 160, 112),
       new THREE.MeshPhongMaterial({
         map: earthMap,
         bumpMap: earthBump,
-        bumpScale: 0.8,
+        bumpScale: 2.4,
+        // Real geometric relief: topology displaces the surface so
+        // continents/mountains catch light and shadow like a 3D map.
+        displacementMap: earthBump,
+        displacementScale: 0.09,
+        displacementBias: -0.025,
         specularMap: earthSpec,
-        specular: new THREE.Color(0x333333),
-        shininess: 18,
+        specular: new THREE.Color(0x557799),
+        shininess: 26,
       }),
     );
     earth.position.set(4.5, -1.5, -34);
@@ -483,7 +466,7 @@ export default function ScrollJourney() {
       "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_clouds_1024.png",
     );
     const earthClouds = new THREE.Mesh(
-      new THREE.SphereGeometry(6.06, 64, 48),
+      new THREE.SphereGeometry(6.14, 96, 64),
       new THREE.MeshPhongMaterial({
         map: cloudMap,
         transparent: true,
@@ -502,10 +485,32 @@ export default function ScrollJourney() {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8,
     }));
     earthGlow.position.set(earth.position.x, earth.position.y, earth.position.z - 1.5);
-    earthGlow.scale.set(16.5, 16.5, 1);
+    earthGlow.scale.set(15.5, 15.5, 1);
     scene.add(earthGlow);
+    // Fresnel atmosphere shell: bright blue rim at the limb, clear in the
+    // centre — the classic 3D-globe atmosphere, hugging the sphere.
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(6.32, 96, 64),
+      new THREE.ShaderMaterial({
+        vertexShader: `varying vec3 vNormal; varying vec3 vWorldPos;
+          void main(){ vNormal = normalize(mat3(modelMatrix) * normal);
+            vec4 wp = modelMatrix * vec4(position,1.0); vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp; }`,
+        fragmentShader: `varying vec3 vNormal; varying vec3 vWorldPos;
+          uniform float uOpacity;
+          void main(){ vec3 viewDir = normalize(cameraPosition - vWorldPos);
+            float rim = pow(1.0 - abs(dot(viewDir, normalize(vNormal))), 2.6);
+            gl_FragColor = vec4(vec3(0.25,0.55,1.0) * rim * 1.5, rim * uOpacity); }`,
+        uniforms: { uOpacity: { value: 0.9 } },
+        transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, side: THREE.FrontSide,
+      }),
+    );
+    atmosphere.position.copy(earth.position);
+    atmosphere.renderOrder = 6;
+    scene.add(atmosphere);
 
-    // Pulsing location pin on Pakistan (near Zafarwal, nudged inward to 74.2E, 31.9N so it sits clearly inside the outline), child of Earth so it rotates with it.
+    // Pulsing location pin on Pakistan (near Zafarwal, nudged inward to 74.2E, 31.9N so it sits clearly on the landmass), child of Earth so it rotates with it.
     // Position math (verified): Three.js SphereGeometry UVs map the equirectangular
     // Blue Marble with u=(lon+180)/360, giving local point
     //   x = r*cos(lat)*cos(lon), y = r*sin(lat), z = -r*cos(lat)*sin(lon)
@@ -519,18 +524,35 @@ export default function ScrollJourney() {
       6.08 * Math.sin(pinLat),
       -6.08 * Math.cos(pinLat) * Math.sin(pinLon),
     );
-    const pin = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: pinSpriteTexture(),
-      transparent: true, depthWrite: false, depthTest: false,
-    }));
+    // Proper 3D map pin: glossy teardrop (sphere head + cone tip) standing
+    // along the surface normal, lit by the sun like a physical marker.
+    const pin = new THREE.Group();
+    const pinMat = new THREE.MeshStandardMaterial({
+      color: 0xef4444, roughness: 0.25, metalness: 0.1,
+      emissive: 0x7f1d1d, emissiveIntensity: 0.35,
+      transparent: true,
+    });
+    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.34, 32, 24), pinMat);
+    pinHead.position.y = 0.78;
+    const pinTip = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.85, 32), pinMat);
+    pinTip.rotation.x = Math.PI;
+    pinTip.position.y = 0.34;
+    const pinCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.15, 24, 18),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, transparent: true }),
+    );
+    pinCore.position.set(0, 0.82, 0.24);
+    pin.add(pinHead, pinTip, pinCore);
     pin.position.copy(pinPos);
-    pin.scale.set(1.4, 1.4, 1);
+    pin.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0), pinPos.clone().normalize(),
+    );
     pin.renderOrder = 20;
     earth.add(pin);
     const pinRing = new THREE.Mesh(
       new THREE.RingGeometry(0.55, 0.78, 48),
       new THREE.MeshBasicMaterial({
-        color: 0x4ade80, transparent: true, opacity: 0.95,
+        color: 0x38bdf8, transparent: true, opacity: 0.95,
         side: THREE.DoubleSide, depthWrite: false, depthTest: false,
       }),
     );
@@ -541,7 +563,7 @@ export default function ScrollJourney() {
     // Surface shadow disc so pin looks attached to ground (3D fit)
     const pinShadow = new THREE.Mesh(
       new THREE.CircleGeometry(0.32, 32),
-      new THREE.MeshBasicMaterial({ color: 0x052e16, transparent: true, opacity: 0.45, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.45, depthWrite: false }),
     );
     pinShadow.position.copy(pinPos.clone().multiplyScalar(1.005));
     pinShadow.lookAt(pinPos.clone().multiplyScalar(2));
@@ -560,78 +582,6 @@ export default function ScrollJourney() {
     pinLabel.scale.set(4.0, 1.25, 1);
     pinLabel.renderOrder = 21;
     earth.add(pinLabel);
-
-    // Pakistan map highlight: simplified boundary polygon (lon/lat) projected
-    // onto the globe surface so the country's proper shape reads clearly
-    // during the approach/zoom, not just the Zafarwal pin. Points run
-    // clockwise: Makran coast -> Indus delta/Sir Creek -> Thar/Cholistan ->
-    // Punjab border -> Kashmir -> Gilgit/Khunjerab -> Wakhan/Chitral ->
-    // Khyber/Waziristan -> Balochistan/Iran border -> back to the coast.
-    const pakistanBorder: [number, number][] = [
-      [61.6, 25.2], [62.3, 25.2], [63.4, 25.2], [64.6, 25.3], [65.6, 25.2],
-      [66.6, 25.1], [67.4, 24.6], [68.2, 23.7], [69.5, 24.2], [70.1, 25.0],
-      [70.9, 26.3], [71.0, 27.3], [70.6, 28.2], [71.8, 29.0], [72.7, 29.8],
-      [73.9, 30.6], [74.5, 31.5], [74.9, 32.5], [75.0, 33.5], [74.8, 34.5],
-      [75.8, 35.2], [77.5, 35.6], [76.8, 36.5], [75.4, 36.9], [73.9, 36.8],
-      [72.8, 36.9], [71.8, 36.8], [71.2, 36.5], [70.9, 35.5], [71.5, 34.6],
-      [70.9, 33.9], [69.9, 33.0], [69.5, 32.2], [68.9, 31.3], [67.8, 30.9],
-      [66.5, 29.9], [64.4, 29.5], [62.2, 29.4], [61.6, 29.0], [61.5, 27.5],
-    ];
-    const latLonToVec = (lon: number, lat: number, r: number) => {
-      const la = (lat * Math.PI) / 180;
-      const lo = (lon * Math.PI) / 180;
-      return new THREE.Vector3(
-        r * Math.cos(la) * Math.cos(lo),
-        r * Math.sin(la),
-        -r * Math.cos(la) * Math.sin(lo),
-      );
-    };
-    // Translucent green fill: triangulate in lon/lat space, then project
-    // every vertex onto the sphere (r=6.10, above surface + clouds).
-    const pkContour = pakistanBorder.map(([lon, lat]) => new THREE.Vector2(lon, lat));
-    const pkFaces = THREE.ShapeUtils.triangulateShape(pkContour, []);
-    const pkFillPos = new Float32Array(pakistanBorder.length * 3);
-    pakistanBorder.forEach(([lon, lat], i) => {
-      const v = latLonToVec(lon, lat, 6.1);
-      pkFillPos.set([v.x, v.y, v.z], i * 3);
-    });
-    const pkFillGeo = new THREE.BufferGeometry();
-    pkFillGeo.setAttribute("position", new THREE.BufferAttribute(pkFillPos, 3));
-    pkFillGeo.setIndex(pkFaces.flat());
-    const pkFill = new THREE.Mesh(
-      pkFillGeo,
-      new THREE.MeshBasicMaterial({
-        color: 0x22c55e, transparent: true, opacity: 0.16,
-        side: THREE.DoubleSide, depthWrite: false,
-      }),
-    );
-    pkFill.renderOrder = 3;
-    earth.add(pkFill);
-    // Glowing border: a thin tube following the boundary on the surface
-    // (LineBasicMaterial is always 1px, too faint at this scale), plus a
-    // wider, softer cyan halo tube underneath for the glow.
-    const pkCurve = new THREE.CatmullRomCurve3(
-      pakistanBorder.map(([lon, lat]) => latLonToVec(lon, lat, 6.13)),
-      true, "catmullrom", 0.08,
-    );
-    const pkGlow = new THREE.Mesh(
-      new THREE.TubeGeometry(pkCurve, 360, 0.055, 8, true),
-      new THREE.MeshBasicMaterial({
-        color: 0x22d3ee, transparent: true, opacity: 0.28,
-        depthWrite: false, blending: THREE.AdditiveBlending,
-      }),
-    );
-    pkGlow.renderOrder = 4;
-    earth.add(pkGlow);
-    const pkOutline = new THREE.Mesh(
-      new THREE.TubeGeometry(pkCurve, 360, 0.026, 8, true),
-      new THREE.MeshBasicMaterial({
-        color: 0x4ade80, transparent: true, opacity: 0.95, depthWrite: false,
-      }),
-    );
-    pkOutline.renderOrder = 5;
-    earth.add(pkOutline);
-
 
     // Moon with real texture
     const moonMap = texLoader.load(
@@ -894,12 +844,13 @@ export default function ScrollJourney() {
       scene.add(s);
     }
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+    scene.add(new THREE.AmbientLight(0xbfd7ff, 0.5));
+    scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x1e293b, 0.55));
     const rimLight = new THREE.PointLight(0x60a5fa, 900, 220);
     rimLight.position.set(38, 18, -30);
     scene.add(rimLight);
-    const sun = new THREE.DirectionalLight(0xffffff, 2.8);
-    sun.position.set(6, 4, 30);
+    const sun = new THREE.DirectionalLight(0xfff2dd, 3.4);
+    sun.position.set(-28, 14, 34);
     scene.add(sun);
 
     // ---- Sound: filtered noise = wind/whoosh, tied to scroll ----
@@ -1078,6 +1029,10 @@ export default function ScrollJourney() {
       earthGlow.position.set(earth.position.x, earth.position.y, earth.position.z - 1.5);
       (earthGlow.material as THREE.SpriteMaterial).opacity = 0.8 * earthFade;
       earthGlow.visible = earthFade > 0.02;
+      atmosphere.position.copy(earth.position);
+      atmosphere.rotation.copy(earth.rotation);
+      (atmosphere.material as THREE.ShaderMaterial).uniforms.uOpacity.value = 0.9 * earthFade;
+      atmosphere.visible = earthFade > 0.02;
       nearStars.position.z = fly * 30;
       nearStars.rotation.y = t * 0.007;
       (nearStars.material as THREE.PointsMaterial).opacity =
@@ -1108,7 +1063,7 @@ export default function ScrollJourney() {
       // Pin faces the camera at base rotation; fade it out as Earth spin/scroll
       // turn it toward the limb so depthTest:false never shows it through Earth.
       const pinFacing = clamp01((Math.cos(earth.rotation.y + 2.866) - 0.08) / 0.35);
-      // Fade pin/label/outline out as the clouds arrive, before the
+      // Fade pin/label out as the clouds arrive, before the
       // "Entering your world…" text appears, so they never overlap it.
       const pinExit = 1 - seg(p, 0.665, 0.72);
       const pinAlpha = earthFade * Math.max(pinFacing, pinZoom) * pinExit;
@@ -1123,8 +1078,9 @@ export default function ScrollJourney() {
       const pinFit = Math.min(1, Math.max(0.025, pinDist / 55));
       const pulse = 1 + Math.sin(t * (3.2 + pinZoom * 2.4)) * (0.22 + pinZoom * 0.1);
       const pinScale = 1.55 * pulse * pinFit * (1 + pinZoom * 0.85);
-      pin.scale.set(pinScale, pinScale, 1);
-      (pin.material as THREE.SpriteMaterial).opacity = pinAlpha;
+      pin.scale.setScalar(pinScale);
+      pinMat.opacity = pinAlpha;
+      (pinCore.material as THREE.MeshStandardMaterial).opacity = pinAlpha;
       pin.visible = pinAlpha > 0.02;
       const ringPhase = (t * 0.7) % 1;
       pinRing.scale.setScalar((1 + ringPhase * 2.6) * pinFit * (1 + pinZoom * 0.4));
@@ -1138,16 +1094,6 @@ export default function ScrollJourney() {
       pinLabel.position.copy(pinPos).addScaledVector(pinLabelOffset, labelFit);
       (pinLabel.material as THREE.SpriteMaterial).opacity = pinAlpha;
       pinLabel.visible = pinAlpha > 0.02;
-      // Pakistan outline/fill fade with Earth + pin facing, strengthening
-      // during the pin zoom so the country shape is clearest on approach.
-      const pkPulse = 0.9 + Math.sin(t * 2.4) * 0.1;
-      (pkOutline.material as THREE.MeshBasicMaterial).opacity =
-        0.95 * pkPulse * pinAlpha * (0.55 + 0.45 * pinZoom);
-      (pkGlow.material as THREE.MeshBasicMaterial).opacity =
-        0.3 * pkPulse * pinAlpha * (0.55 + 0.45 * pinZoom);
-      (pkFill.material as THREE.MeshBasicMaterial).opacity =
-        0.18 * pinAlpha * (0.5 + 0.5 * pinZoom);
-      pkOutline.visible = pkGlow.visible = pkFill.visible = pinAlpha > 0.02;
       (satBlink.material as THREE.SpriteMaterial).opacity = Math.sin(t * 5) > 0.55 ? 1 : 0.08;
       planetRims.forEach((r) => {
         r.rim.position.y = r.baseY + Math.sin(t * 0.35 + r.phase) * 0.55;
