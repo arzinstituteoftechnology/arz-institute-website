@@ -106,9 +106,9 @@ const TRAINING: Record<string, ServiceTraining> = {
   },
   ecommerce: {
     keywords: ["ecommerce", "e-commerce", "online store", "online shop", "online dukaan", "shopping website", "آن لائن اسٹور", "products bechna", "online sell"],
-    tech: "Next.js + React store, MySQL database, secure checkout, COD/online payments, admin panel aur order management",
+    tech: "Next.js + React store, MySQL database, secure checkout, admin panel aur order management. Cash on Delivery, online payments, multi-vendor sellers aur seller dashboard add-on options hain",
     timeline: "aam tor par 3–6 haftay",
-    detail: "Mukammal online store — product catalogue, cart, checkout, cash on delivery, online payments, seller dashboard aur orders ka poora system.",
+    detail: "Online store ka base package — product catalogue, cart, checkout aur orders ka basic system. Cash on Delivery, online payments, multi-vendor sellers aur seller dashboard base package mein shamil nahi hain; ye add-on features hain aur sirf select karne par un ki alag price estimate mein add hoti hai.",
   },
   software: {
     keywords: ["custom software", "software banwana", "management system", "erp", "pos system", "clinic system", "hospital software", "school software", "inventory software", "سافٹ ویئر", "hisaab kitab software"],
@@ -335,10 +335,10 @@ function estimateText(s: EstimateService, ctx: ChatContext): string {
   const { oneTime, monthly } = calculate(s, ctx.picked, ctx.timeline);
   const lines: string[] = [`${s.icon} ${s.title} — aap ki estimate:`];
   if (s.base > 0)
-    lines.push(`• Base price: ${fmt(s.base)}${s.monthly ? " / month" : ""}`);
+    lines.push(`• Base package: ${fmt(s.base)}${s.monthly ? " / month" : ""}`);
   for (const o of s.options) {
     if (ctx.picked.includes(o.id))
-      lines.push(`• ${o.label}: ${fmt(o.price)}${o.monthly ? " / month" : ""}`);
+      lines.push(`• Add-on — ${o.label}: ${fmt(o.price)}${o.monthly ? " / month" : ""}`);
   }
   if (ctx.timeline === "fast") lines.push("• Fast delivery: shamil");
   if (oneTime > 0) lines.push(`Estimated price: ${fmt(oneTime)} (≈ ${usd(oneTime)} USD)`);
@@ -355,17 +355,25 @@ function optionsPrompt(s: EstimateService, ctx: ChatContext): ChatReply {
     .filter((o) => ctx.picked.includes(o.id))
     .map((o) => o.label);
   const list = s.options
-    .map((o, i) => `${i + 1}. ${o.label} — ${fmt(o.price)}${o.monthly ? "/month" : ""}`)
+    .map((o, i) =>
+      ctx.picked.includes(o.id)
+        ? `${i + 1}. ✓ ${o.label} — note ho gaya hai, estimate mein sirf ek dafa add hoga`
+        : `${i + 1}. ${o.label} — add-on ${fmt(o.price)}${o.monthly ? "/month" : ""}`,
+    )
     .join("\n");
   const head = pickedLabels.length
-    ? `Theek hai, ye features note kar liye: ${pickedLabels.join(", ")}.\n`
+    ? `Theek hai, ye add-on features note kar liye hain: ${pickedLabels.join(", ")}.\n`
     : "";
   return {
     text:
       `${head}${s.icon} ${s.title} ki base price ${basePriceText(s)} hai.\n` +
-      `In mein se jo features chahiye, un ke naam ya number likh dein (ya neeche se select karein):\n${list}\n` +
-      `Agar sirf basic chahiye to "Basic package" keh dein, aur jab ho jaye to "Estimate bana dein".`,
-    suggestions: [...s.options.map((o) => o.label), "Basic package", "Estimate bana dein"],
+      `Neeche wale tamam features add-ons hain — base price mein shamil nahi. Jo select karein ge, sirf wohi base ke ilawa add honge; jo pehle se note hain, un ki price dobara nahi lagegi.\n${list}\n` +
+      `Aur add-on chahiye to naam ya number likh dein (ya neeche se select karein). Agar add-ons nahi chahiye to "Sirf basic package" keh dein, aur jab ho jaye to "Estimate bana dein".`,
+    suggestions: [
+      ...s.options.filter((o) => !ctx.picked.includes(o.id)).map((o) => o.label),
+      "Sirf basic package",
+      "Estimate bana dein",
+    ],
     context: { ...ctx, stage: "options", serviceId: s.id },
   };
 }
@@ -598,7 +606,7 @@ const PROJECT_INTENTS: Intent[] = [
       "2) Jab buyer order karta hai, seller apne Wallet se sirf wholesale price ($80) pay karta hai. Wholesale payment verify hue baghair order aage nahi barhta — ye system ka rule hai taake koi dhoka na ho.\n" +
       "3) Order deliver ho jaye aur admin use complete kare, to seller ko poori retail rakam ($100) us ke Available balance mein mil jati hai — yani wholesale ke $80 wapas aur $20 profit, dono.\n" +
       "4) Sale par commission ZERO hai — RumaMall seller ki sale se koi hissa nahi kaatta, profit poora seller ka hota hai.\n" +
-      "5) Is ke ilawa referral earning bhi hai: aap jis seller ko layein, us ke profit par aap ko hissa milta hai, lekin ye paisa platform deta hai, us seller ke profit se nahi katta.\n" +
+      "5) Is ke ilawa referral earning bhi hai: Level 1 par referred seller ke profit ka 10%, Level 2 par 5% aur Level 3 par 2% milta hai. Ye paisa platform deta hai, us seller ke profit se nahi katta.\n" +
       "To short mein: seller wholesale par product uthata hai, retail par bechta hai, farq us ka profit hai — baghair stock rakhe, baghair commission diye.",
     suggestions: ["RumaMall par seller kasay banein?", "Referral system samjha dein", "Wallet aur withdrawal kasay hai?"],
   },
@@ -784,8 +792,11 @@ export function processChat(rawInput: string, ctx: ChatContext): ChatReply {
         .filter((o) => picked.includes(o.id))
         .map((o) => o.label);
       return {
-        text: `Note kar liya: ${labels.join(", ")}.\nAur koi feature chahiye to select karein, warna "Estimate bana dein" keh dein.`,
-        suggestions: [...service.options.map((o) => o.label), "Estimate bana dein"],
+        text: `Note kar liya: ${labels.join(", ")}.\nYe add-ons estimate mein sirf ek dafa shamil honge. Aur koi add-on chahiye to select karein, warna "Estimate bana dein" keh dein.`,
+        suggestions: [
+          ...service.options.filter((o) => !picked.includes(o.id)).map((o) => o.label),
+          "Estimate bana dein",
+        ],
         context: { ...ctx, picked },
       };
     }
