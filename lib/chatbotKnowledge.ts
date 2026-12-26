@@ -331,7 +331,52 @@ function calculate(s: EstimateService, picked: string[], timeline?: string) {
   return { oneTime, monthly };
 }
 
+/**
+ * Running total shown under the feature rates while the client is still
+ * selecting: base + selected add-ons = total, refreshed on every selection
+ * so the client always sees what the bill has reached so far.
+ */
+function runningTotalText(s: EstimateService, picked: string[]): string {
+  const { oneTime, monthly } = calculate(s, picked);
+  let addonOneTime = 0;
+  let addonMonthly = 0;
+  let addonCount = 0;
+  for (const o of s.options) {
+    if (!picked.includes(o.id)) continue;
+    addonCount += 1;
+    if (o.monthly) addonMonthly += o.price;
+    else addonOneTime += o.price;
+  }
+  const lines: string[] = ["------------------------------"];
+  lines.push(
+    s.base > 0
+      ? `Base: ${fmt(s.base)}${s.monthly ? " / month" : ""}`
+      : "Base: — (price selected options se banti hai)",
+  );
+  if (addonCount === 0) {
+    lines.push(`Selected add-ons: abhi koi nahi — ${fmt(0)}`);
+  } else {
+    const parts: string[] = [];
+    if (addonOneTime > 0) parts.push(fmt(addonOneTime));
+    if (addonMonthly > 0) parts.push(`${fmt(addonMonthly)} / month`);
+    if (!parts.length) parts.push(fmt(0));
+    lines.push(`Selected add-ons (${addonCount}): ${parts.join(" + ")}`);
+  }
+  if (oneTime > 0 && monthly > 0) {
+    lines.push(`💰 Ab tak ka TOTAL (one-time): ${fmt(oneTime)} (≈ ${usd(oneTime)} USD)`);
+    lines.push(`💰 Ab tak ka TOTAL (monthly): ${fmt(monthly)} / month (≈ ${usd(monthly)} USD / month)`);
+  } else if (oneTime > 0) {
+    lines.push(`💰 Ab tak ka TOTAL: ${fmt(oneTime)} (≈ ${usd(oneTime)} USD)`);
+  } else if (monthly > 0) {
+    lines.push(`💰 Ab tak ka TOTAL: ${fmt(monthly)} / month (≈ ${usd(monthly)} USD / month)`);
+  } else {
+    lines.push(`💰 Ab tak ka TOTAL: ${fmt(0)} — option select karein, total yahin update hota rahega`);
+  }
+  return lines.join("\n");
+}
+
 function estimateText(s: EstimateService, ctx: ChatContext): string {
+  const subtotal = calculate(s, ctx.picked);
   const { oneTime, monthly } = calculate(s, ctx.picked, ctx.timeline);
   const lines: string[] = [`${s.icon} ${s.title} — aap ki estimate:`];
   if (s.base > 0)
@@ -340,10 +385,29 @@ function estimateText(s: EstimateService, ctx: ChatContext): string {
     if (ctx.picked.includes(o.id))
       lines.push(`• Add-on — ${o.label}: ${fmt(o.price)}${o.monthly ? " / month" : ""}`);
   }
-  if (ctx.timeline === "fast") lines.push("• Fast delivery: shamil");
-  if (oneTime > 0) lines.push(`Estimated price: ${fmt(oneTime)} (≈ ${usd(oneTime)} USD)`);
-  if (monthly > 0)
-    lines.push(`Monthly estimate: ${fmt(monthly)} / month (≈ ${usd(monthly)} USD / month)`);
+  lines.push("------------------------------");
+  if (ctx.timeline === "fast") {
+    // Show the maths so base + add-ons visibly adds up to the TOTAL.
+    if (subtotal.oneTime > 0)
+      lines.push(`Subtotal (base + add-ons): ${fmt(subtotal.oneTime)}`);
+    if (subtotal.monthly > 0)
+      lines.push(`Subtotal monthly (base + add-ons): ${fmt(subtotal.monthly)} / month`);
+    const fastParts: string[] = [];
+    if (oneTime > subtotal.oneTime) fastParts.push(`+ ${fmt(oneTime - subtotal.oneTime)}`);
+    if (monthly > subtotal.monthly)
+      fastParts.push(`+ ${fmt(monthly - subtotal.monthly)} / month`);
+    if (fastParts.length) lines.push(`• Fast delivery charges: ${fastParts.join("  ")}`);
+  }
+  if (oneTime > 0 && monthly > 0) {
+    lines.push(`💰 TOTAL (one-time): ${fmt(oneTime)} (≈ ${usd(oneTime)} USD)`);
+    lines.push(`💰 TOTAL (monthly): ${fmt(monthly)} / month (≈ ${usd(monthly)} USD / month)`);
+  } else if (oneTime > 0) {
+    lines.push(`💰 TOTAL: ${fmt(oneTime)} (≈ ${usd(oneTime)} USD)`);
+  } else if (monthly > 0) {
+    lines.push(`💰 TOTAL: ${fmt(monthly)} / month (≈ ${usd(monthly)} USD / month)`);
+  } else {
+    lines.push(`💰 TOTAL: ${fmt(0)}`);
+  }
   lines.push(
     "Ye ek andaza hai — final price aap ki exact requirements dekh kar likh kar confirm hogi, koi hidden charge nahi hoga.",
   );
@@ -368,7 +432,8 @@ function optionsPrompt(s: EstimateService, ctx: ChatContext): ChatReply {
     text:
       `${head}${s.icon} ${s.title} ki base price ${basePriceText(s)} hai.\n` +
       `Neeche wale tamam features add-ons hain — base price mein shamil nahi. Jo select karein ge, sirf wohi base ke ilawa add honge; jo pehle se note hain, un ki price dobara nahi lagegi.\n${list}\n` +
-      `Aur add-on chahiye to naam ya number likh dein (ya neeche se select karein). Agar add-ons nahi chahiye to "Sirf basic package" keh dein, aur jab ho jaye to "Estimate bana dein".`,
+      `${runningTotalText(s, ctx.picked)}\n` +
+      `Aur add-on chahiye to naam ya number likh dein (ya neeche se select karein) — har selection par total neeche update ho jayega. Agar add-ons nahi chahiye to "Sirf basic package" keh dein, aur jab ho jaye to "Estimate bana dein".`,
     suggestions: [
       ...s.options.filter((o) => !ctx.picked.includes(o.id)).map((o) => o.label),
       "Sirf basic package",
@@ -380,7 +445,10 @@ function optionsPrompt(s: EstimateService, ctx: ChatContext): ChatReply {
 
 function timelinePrompt(s: EstimateService, ctx: ChatContext): ChatReply {
   return {
-    text: `Bohat khoob. Aakhri sawal — ${s.title} ka kaam kitni jaldi chahiye? Normal time mein ${TRAINING[s.id]?.timeline ?? "scope ke mutabiq time lagega"}. Jaldi chahiye ho to fast delivery lagti hai.`,
+    text:
+      `Bohat khoob. Aakhri sawal — ${s.title} ka kaam kitni jaldi chahiye? Normal time mein ${TRAINING[s.id]?.timeline ?? "scope ke mutabiq time lagega"}. Jaldi chahiye ho to fast delivery lagti hai.\n` +
+      `${runningTotalText(s, ctx.picked)}\n` +
+      `Normal time par yehi total rahega. Fast delivery par one-time total par 25% aur monthly total par 15% izafa hoga — final estimate mein TOTAL alag se wazeh likha hoga.`,
     suggestions: ["Normal time", "Jaldi chahiye (fast delivery)"],
     context: { ...ctx, stage: "timeline", serviceId: s.id },
   };
@@ -792,7 +860,10 @@ export function processChat(rawInput: string, ctx: ChatContext): ChatReply {
         .filter((o) => picked.includes(o.id))
         .map((o) => o.label);
       return {
-        text: `Note kar liya: ${labels.join(", ")}.\nYe add-ons estimate mein sirf ek dafa shamil honge. Aur koi add-on chahiye to select karein, warna "Estimate bana dein" keh dein.`,
+        text:
+          `Note kar liya: ${labels.join(", ")}.\nYe add-ons estimate mein sirf ek dafa shamil honge.\n` +
+          `${runningTotalText(service, picked)}\n` +
+          `Aur koi add-on chahiye to select karein — total har selection par update ho jayega. Warna "Estimate bana dein" keh dein.`,
         suggestions: [
           ...service.options.filter((o) => !picked.includes(o.id)).map((o) => o.label),
           "Estimate bana dein",
